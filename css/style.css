@@ -585,3 +585,5 @@ h1,h2,h3,p,td,th{overflow-wrap:break-word}
 @keyframes ampRise{from{transform:scaleY(0)}to{transform:scaleY(1)}}
 .hero-mu{width:150px;height:auto;background:transparent;filter:invert(1) hue-rotate(180deg) brightness(1.1);margin-bottom:12px}
 html[data-theme=light] .hero-mu{filter:none}
+.hero h1 .grad2{white-space:nowrap}
+@media(min-width:901px){.hero h1{font-size:3.1rem!important}}
