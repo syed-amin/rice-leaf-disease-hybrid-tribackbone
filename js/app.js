@@ -57,7 +57,14 @@ const TOC=[
  ['5 · Discussion',[['5.1 Interpretation of Results',45,'35'],['5.2 Comparison with Prior Work',45,'35'],['5.3 Sources of Error & Limitations',46,'36'],['5.4 Practical / Theoretical Implications',46,'36'],['5.5 Answers to Research Questions',47,'37'],['5.6 Ethical & Practical Considerations',47,'37']]],
  ['6 · Conclusion & Future Work',[['6.1 Summary of Contributions',48,'38'],['6.2 Conclusions',48,'38'],['6.3.1 Cross-Attention Fusion (Future)',48,'38'],['6.3.2 Other Ideas',50,'40'],['6.4 Final Remarks',50,'40']]],
  ['📚 Appendices & References',[['Appendix A · Supplementary Data',50,'40'],['Appendix B · Glossary',52,''],['Appendix C · Work Completed',53,''],['References',53,'']]]];
-$('#tocList').innerHTML=TOC.map(([g,items],gi)=>`<div class="toc-group" style="--d:${gi*70}ms"><div class="toc-group-title">${g}</div>${items.map(([label,pg,tp])=>`<button data-page="${pg}"><span>${label}</span><small>${tp?'p. '+tp:''}</small></button>`).join('')}</div>`).join('');
+const tocBtn=([label,pg,tp])=>{const m=label.match(/^(\d+(?:\.\d+)*)\s+(.*)$/);
+ return `<button data-page="${pg}" title="${label}">${m?`<b class="toc-num">${m[1]}</b><span>${m[2]}</span>`:`<b class="toc-num dot">•</b><span>${label}</span>`}<small>${tp?'p.'+tp:'p.'+pg}</small></button>`};
+$('#tocList').innerHTML=TOC.map(([g,items],gi)=>`<div class="toc-group${gi===0?' open':''}" style="--d:${gi*60}ms"><div class="toc-group-title" role="button" tabindex="0" aria-expanded="${gi===0}"><span>${g}</span><em>${items.length}</em><i class="toc-chev">▾</i></div><div class="toc-items">${items.map(tocBtn).join('')}</div></div>`).join('');
+/* mobile: chapter accordion so Contents fits one screen (desktop: all open) */
+$$('.toc-group-title').forEach(t=>{const toggle=()=>{if(innerWidth>860)return;const grp=t.parentElement,was=grp.classList.contains('open');
+ $$('.toc-group').forEach(x=>{x.classList.remove('open');x.querySelector('.toc-group-title').setAttribute('aria-expanded','false')});
+ if(!was){grp.classList.add('open');t.setAttribute('aria-expanded','true')}};
+ t.onclick=toggle;t.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();toggle()}}});
 const coverHTML=`<div class="cover">
  <div class="cover-frame">
   <img class="cover-logo" src="https://upload.wikimedia.org/wikipedia/commons/0/0d/MU_Logo.svg" alt="Metropolitan University logo" onerror="this.outerHTML='<div class=&quot;cover-crest&quot;>🎓<span>MU</span></div>'">
@@ -90,7 +97,9 @@ function showPage(n,dir){const target=Math.max(1,Math.min(PAGES.length,n));
  $('#prevPage').disabled=page<=1;$('#nextPage').disabled=page>=PAGES.length;
  /* active TOC: last entry at or before current page */
  let active=null;$$('#tocList button').forEach(b=>{b.classList.remove('active');if(+b.dataset.page<=page)active=b});
- if(active){active.classList.add('active');active.scrollIntoView({block:'nearest',behavior:'smooth'})}}
+ if(active){active.classList.add('active');
+  const toc=$('#tocAside');if(toc&&toc.scrollHeight>toc.clientHeight+4)
+   toc.scrollTo({top:active.offsetTop-toc.clientHeight/2,behavior:'smooth'})}}
 $('#prevPage').onclick=()=>showPage(page-1,-1);$('#nextPage').onclick=()=>showPage(page+1,1);
 $('#pageJump').onchange=e=>showPage(parseInt(e.target.value)||1);
 $$('#tocList button').forEach(b=>b.onclick=()=>showPage(parseInt(b.dataset.page)));
@@ -138,7 +147,7 @@ function setupPdfPages(){const wrap=$('#pdfPages');wrap.innerHTML='';pdfRendered
  $('#pdfPageCount').textContent=pdfDoc.numPages+' pages';}
 async function initPdf(){if(pdfLoading||pdfDoc)return;pdfLoading=true;$('#pdfLoading').style.display='grid';
  try{
-  if(!window.PAPER_PDF_B64)await loadScript('js/paper-pdf.js?v=3');
+  if(!window.PAPER_PDF_B64)await loadScript('js/paper-pdf.js?v=4');
   const bytes=pdfBytes();
   pdfUrl=URL.createObjectURL(new Blob([bytes],{type:'application/pdf'}));
   $('#pdfDownload').href=pdfUrl;
@@ -148,7 +157,7 @@ async function initPdf(){if(pdfLoading||pdfDoc)return;pdfLoading=true;$('#pdfLoa
   $('#pdfLoading').style.display='none';$('#pdfFrame').style.display='none';$('#pdfPages').style.display='block';
   setupPdfPages();
  }catch(err){ /* fallback: native iframe viewer */
-  try{if(!pdfUrl){if(!window.PAPER_PDF_B64)await loadScript('js/paper-pdf.js?v=3');
+  try{if(!pdfUrl){if(!window.PAPER_PDF_B64)await loadScript('js/paper-pdf.js?v=4');
     pdfUrl=URL.createObjectURL(new Blob([pdfBytes()],{type:'application/pdf'}));$('#pdfDownload').href=pdfUrl}
    $('#pdfPages').style.display='none';const f=$('#pdfFrame');f.style.display='block';
    f.src=pdfUrl+'#toolbar=1&navpanes=0&zoom='+pdfZoom;$('#pdfLoading').style.display='none';
@@ -231,7 +240,9 @@ function openClass(i){const c=CLASSES[i];if(!c)return;
 $$('.class-card').forEach(card=>{card.onclick=()=>openClass(+card.dataset.class);
  card.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openClass(+card.dataset.class)}}});
 $('#classBackdrop').onclick=closeClass;
-$('#tocToggle').onclick=()=>$('#tocAside').classList.toggle('open');
+$('#tocToggle').onclick=()=>{const toc=$('#tocAside');toc.classList.toggle('open');
+ if(toc.classList.contains('open')){const act=$('#tocList button.active');
+  if(act){$$('.toc-group').forEach(x=>x.classList.remove('open'));act.closest('.toc-group').classList.add('open')}}};
 $$('#tocList button').forEach(b=>b.addEventListener('click',()=>{if(innerWidth<=860)$('#tocAside').classList.remove('open')}));
 $$('table').forEach(t=>{if(t.parentElement.classList.contains('tbl-wrap'))return;
  const w=document.createElement('div');w.className='tbl-wrap';t.parentNode.insertBefore(w,t);w.appendChild(t)});
