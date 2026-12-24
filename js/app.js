@@ -238,7 +238,7 @@ function setupPdfPages(){const wrap=$('#pdfPages');wrap.innerHTML='';pdfRendered
  $('#pdfPageCount').textContent=pdfDoc.numPages+' pages';}
 async function initPdf(){if(pdfLoading||pdfDoc)return;pdfLoading=true;$('#pdfLoading').style.display='grid';
  try{
-  if(!window.PAPER_PDF_B64)await loadScript('js/paper-pdf.js?v=9');
+  if(!window.PAPER_PDF_B64)await loadScript('js/paper-pdf.js?v=10');
   const bytes=pdfBytes();
   pdfUrl=URL.createObjectURL(new Blob([bytes],{type:'application/pdf'}));
   $('#pdfDownload').href=pdfUrl;
@@ -248,7 +248,7 @@ async function initPdf(){if(pdfLoading||pdfDoc)return;pdfLoading=true;$('#pdfLoa
   $('#pdfLoading').style.display='none';$('#pdfFrame').style.display='none';$('#pdfPages').style.display='block';
   setupPdfPages();
  }catch(err){ /* fallback: native iframe viewer */
-  try{if(!pdfUrl){if(!window.PAPER_PDF_B64)await loadScript('js/paper-pdf.js?v=9');
+  try{if(!pdfUrl){if(!window.PAPER_PDF_B64)await loadScript('js/paper-pdf.js?v=10');
     pdfUrl=URL.createObjectURL(new Blob([pdfBytes()],{type:'application/pdf'}));$('#pdfDownload').href=pdfUrl}
    $('#pdfPages').style.display='none';const f=$('#pdfFrame');f.style.display='block';
    f.src=pdfUrl+'#toolbar=1&navpanes=0&zoom='+pdfZoom;$('#pdfLoading').style.display='none';
