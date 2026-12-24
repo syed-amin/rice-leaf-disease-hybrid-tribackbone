@@ -576,3 +576,4 @@ h1,h2,h3,p,td,th{overflow-wrap:break-word}
 @media(max-width:900px){#classSeeMore{display:none}}
 
 @media(min-width:901px){.ref-grid{grid-template-columns:repeat(4,1fr)!important}.class-grid:not(.show-all) .class-card:nth-child(n+5){display:block}}
+@media(min-width:901px){footer{padding:28px 20px 30px!important}footer>*{margin-top:6px!important;margin-bottom:6px!important}}
