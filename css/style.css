@@ -404,3 +404,30 @@ html[data-theme=light] .toc-num{color:#15803d;background:#dcfce7;border-color:#b
 @media(prefers-reduced-motion:reduce){.ref-card,.ref-link{transition:none}.ref-card:hover,.ref-link:hover{transform:none}}
 
 #mainNav a:nth-child(8){animation-delay:.38s}
+
+/* v8 hero contained topic animation + still logo */
+.logo-badge{animation:none!important;transform:none!important;flex:0 0 auto}
+.logo{gap:10px;align-items:center}
+.hero-card{overflow:hidden}
+.scan-box{overflow:hidden;isolation:isolate;background:linear-gradient(135deg,#0a2e1a,#14532d 45%,#052e16);background-size:220% 220%;animation:heroFlow 9s ease infinite}
+@keyframes heroFlow{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
+.scan-grid{position:absolute;inset:0;background-image:linear-gradient(rgba(132,204,22,.13) 1px,transparent 1px),linear-gradient(90deg,rgba(132,204,22,.13) 1px,transparent 1px);background-size:28px 28px;mask-image:radial-gradient(circle at 50% 50%,#000 30%,transparent 78%)}
+.neural{position:absolute;inset:0;width:100%;height:100%;opacity:.55}
+.neural path{fill:none;stroke:rgba(163,230,53,.55);stroke-width:1.4;stroke-dasharray:5 7;animation:dashMove 3.2s linear infinite}
+.neural circle{fill:#a3e635;filter:drop-shadow(0 0 6px #84cc16);animation:nodePulse 2.2s ease-in-out infinite}
+@keyframes dashMove{to{stroke-dashoffset:-48}}
+@keyframes nodePulse{0%,100%{opacity:.55}50%{opacity:1}}
+.scan-leaf{position:relative;z-index:2;animation:leafSway 5s ease-in-out infinite}
+@keyframes leafSway{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-8px) rotate(3deg)}}
+.spot{position:absolute;width:14px;height:14px;border-radius:50%;background:radial-gradient(circle,#facc15 0 28%,#b45309 55%,transparent 72%);animation:spotPulse 2s ease-in-out infinite}
+.spot.s1{left:34%;top:34%}.spot.s2{right:28%;top:52%;animation-delay:-.7s;width:11px;height:11px}.spot.s3{left:46%;bottom:24%;animation-delay:-1.3s;width:9px;height:9px}
+@keyframes spotPulse{0%,100%{transform:scale(.75);opacity:.65}50%{transform:scale(1.25);opacity:1}}
+.scan-line{z-index:3;left:8%;right:8%}
+.tag{z-index:4;max-width:calc(100% - 24px);white-space:nowrap;animation:chipFloat 3.6s ease-in-out infinite}
+.t1{top:14px;left:14px}.t3{top:14px;right:14px}.t2{bottom:14px;right:14px}
+@keyframes chipFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+.grain{position:absolute;z-index:1;font-size:1.25rem;opacity:.75;animation:grainFloat 6s ease-in-out infinite}
+.g1{left:12%;bottom:16%}.g2{right:14%;top:34%;animation-delay:-2s}.g3{left:24%;top:22%;animation-delay:-4s;font-size:1rem}
+@keyframes grainFloat{0%,100%{transform:translateY(0) rotate(-8deg)}50%{transform:translateY(-10px) rotate(8deg)}}
+@media(max-width:560px){.scan-box{height:205px}.tag{font-size:.66rem;padding:4px 8px}.t1{left:10px;top:10px}.t3{right:10px;top:10px}.t2{right:10px;bottom:10px}.grain{font-size:1rem}}
+@media(prefers-reduced-motion:reduce){.scan-box,.scan-leaf,.tag,.grain,.neural path,.neural circle,.spot{animation:none!important}}
