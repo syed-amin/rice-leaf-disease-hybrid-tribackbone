@@ -183,7 +183,7 @@ function showPage(n,dir){const target=Math.max(1,Math.min(PAGES.length,n));
  view.style.fontSize=font+'rem';view.scrollTop=0;
  view.classList.remove('flip-next','flip-prev');void view.offsetWidth;
  if(dir) view.classList.add(dir>0?'flip-next':'flip-prev');
- $('#pageInfo').textContent=`Page ${page} / ${PAGES.length}`;
+ const _pi=$('#pageInfo');if(_pi)_pi.textContent=`Page ${page} / ${PAGES.length}`;
  $('#readProgress').style.width=(page/PAGES.length*100)+'%';
  $('#prevPage').disabled=page<=1;$('#nextPage').disabled=page>=PAGES.length;
  /* active TOC: last entry at or before current page */
@@ -192,11 +192,11 @@ function showPage(n,dir){const target=Math.max(1,Math.min(PAGES.length,n));
   const toc=$('#tocAside');if(toc&&toc.scrollHeight>toc.clientHeight+4)
    toc.scrollTo({top:active.offsetTop-toc.clientHeight/2,behavior:'smooth'})}}
 $('#prevPage').onclick=()=>showPage(page-1,-1);$('#nextPage').onclick=()=>showPage(page+1,1);
-$('#pageJump').onchange=e=>showPage(parseInt(e.target.value)||1);
+const _pj=$('#pageJump');if(_pj)_pj.onchange=e=>showPage(parseInt(e.target.value)||1);
 $$('#tocList button').forEach(b=>b.onclick=()=>showPage(parseInt(b.dataset.page)));
-$('#fontPlus').onclick=()=>{font=Math.min(1.35,font+.06);showPage(page,0)};
-$('#fontMinus').onclick=()=>{font=Math.max(.82,font-.06);showPage(page,0)};
-$('#paperSearch').oninput=e=>{query=e.target.value.trim();
+const _fp=$('#fontPlus');if(_fp)_fp.onclick=()=>{font=Math.min(1.35,font+.06);showPage(page,0)};
+const _fm=$('#fontMinus');if(_fm)_fm.onclick=()=>{font=Math.max(.82,font-.06);showPage(page,0)};
+const _ps=$('#paperSearch');if(_ps)_ps.oninput=e=>{query=e.target.value.trim();
  if(query.length<3){$('#searchInfo').textContent='';showPage(page,0);return}
  const hits=PAGES.map((p,i)=>p.toLowerCase().includes(query.toLowerCase())?i+1:null).filter(Boolean);
  $('#searchInfo').textContent=hits.length?`Found on ${hits.length} page(s): ${hits.slice(0,12).join(', ')}${hits.length>12?'…':''}`:'Not found in the paper.';
