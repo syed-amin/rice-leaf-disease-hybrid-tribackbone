@@ -8,7 +8,7 @@ const CLASSES=[
  {n:'Narrow Brown Leaf Spot',ico:'➖',d:'Short, thin, dark lines or tiny dots along the leaf veins.',f1:'External F1 0.86',total:300,train:210,ext:324},
  {n:'Rice Hispa',ico:'🐛',d:'Insect damage: the beetle scrapes the leaf surface, leaving white parallel stripes.',f1:'External F1 1.00',total:300,train:210,ext:560},
  {n:'Sheath Blight',ico:'🌊',d:'Large irregular grey-green/brown patches starting on the sheath near the water line, climbing up.',f1:'External F1 0.99',total:300,train:210,ext:733}];
-$('#classGrid').innerHTML=CLASSES.map(c=>`<div class="class-card reveal" data-class="${CLASSES.indexOf(c)}" tabindex="0" role="button" aria-label="${c.n} details"><div class="ico">${c.ico}</div><h3>${c.n}</h3><p>${c.d}</p><div class="f1">${c.f1}</div></div>`).join('');
+$('#classGrid').innerHTML=CLASSES.map((c,i)=>{const v=parseFloat((c.f1.match(/[0-9.]+$/ )||[0])[0])||0;return `<div class="class-card reveal" style="--d:${i*70}ms;--hue:${[48,24,130,200,8,275,95,185][i]};--w:${Math.round(v*100)}%" data-class="${i}" tabindex="0" role="button" aria-label="${c.n} details"><div class="ico"><span>${c.ico}</span></div><h3>${c.n}</h3><p>${c.d}</p><div class="f1"><span>${c.f1}</span><div class="f1-bar"><i class="f1-fill"></i></div></div></div>`}).join('');
 
 /* theme + menu + top */
 const themeBtn=$('#themeBtn');
@@ -238,7 +238,7 @@ function setupPdfPages(){const wrap=$('#pdfPages');wrap.innerHTML='';pdfRendered
  $('#pdfPageCount').textContent=pdfDoc.numPages+' pages';}
 async function initPdf(){if(pdfLoading||pdfDoc)return;pdfLoading=true;$('#pdfLoading').style.display='grid';
  try{
-  if(!window.PAPER_PDF_B64)await loadScript('js/paper-pdf.js?v=8');
+  if(!window.PAPER_PDF_B64)await loadScript('js/paper-pdf.js?v=9');
   const bytes=pdfBytes();
   pdfUrl=URL.createObjectURL(new Blob([bytes],{type:'application/pdf'}));
   $('#pdfDownload').href=pdfUrl;
@@ -248,7 +248,7 @@ async function initPdf(){if(pdfLoading||pdfDoc)return;pdfLoading=true;$('#pdfLoa
   $('#pdfLoading').style.display='none';$('#pdfFrame').style.display='none';$('#pdfPages').style.display='block';
   setupPdfPages();
  }catch(err){ /* fallback: native iframe viewer */
-  try{if(!pdfUrl){if(!window.PAPER_PDF_B64)await loadScript('js/paper-pdf.js?v=8');
+  try{if(!pdfUrl){if(!window.PAPER_PDF_B64)await loadScript('js/paper-pdf.js?v=9');
     pdfUrl=URL.createObjectURL(new Blob([pdfBytes()],{type:'application/pdf'}));$('#pdfDownload').href=pdfUrl}
    $('#pdfPages').style.display='none';const f=$('#pdfFrame');f.style.display='block';
    f.src=pdfUrl+'#toolbar=1&navpanes=0&zoom='+pdfZoom;$('#pdfLoading').style.display='none';
