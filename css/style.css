@@ -491,3 +491,5 @@ html[data-theme=light] .toc-num{color:#15803d;background:#dcfce7;border-color:#b
 
 /* cover compact simple page mobile */
 @media(max-width:700px){.is-cover .cover{padding:14px 12px!important;gap:6px!important}.is-cover .cover img{width:120px!important;height:auto!important}.is-cover .cover h2{font-size:1rem!important;margin:2px 0!important}.is-cover .cover h3{font-size:.85rem!important}.is-cover .cover .cover-title{font-size:1.05rem!important;line-height:1.25!important}.is-cover .cover p{font-size:.78rem!important;margin:3px 0!important;line-height:1.35!important}}
+
+.ref-hidden{display:none!important}

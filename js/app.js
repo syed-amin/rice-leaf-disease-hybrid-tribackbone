@@ -166,7 +166,7 @@ const refCard=(r,cls='')=>`<article class="ref-card ${cls}" style="--d:${(r.n-1)
  <a class="ref-link" href="${esc(r.url)}" target="_blank" rel="noopener noreferrer">${r.label}</a>
 </article>`;
 if($('#refGrid')){
- $('#refGrid').innerHTML=REFERENCES.map(r=>refCard(r,'reveal')).join('');
+ $('#refGrid').innerHTML=REFERENCES.map((r,i)=>refCard(r,'reveal'+(i>=4?' ref-hidden':''))).join('');const rm=$('#refMore');if(rm)rm.onclick=()=>{const hid=$$('#refGrid .ref-hidden');const show=hid.length&&hid[0].style.display==='none'||!rm.dataset.open;$$('#refGrid .ref-card').forEach((c,i)=>{if(i>=4)c.classList.toggle('ref-hidden',!show)});rm.dataset.open=show?'1':'';rm.textContent=show?'See less ▴':'See more references ▾'};
  $('#refCount').textContent=`${REFERENCES.length} references from the thesis — every card links to the paper, DOI or dataset.`;
  $$('#refGrid .reveal').forEach(el=>io.observe(el));
 }
