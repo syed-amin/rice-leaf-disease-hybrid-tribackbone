@@ -339,3 +339,5 @@ $$('table').forEach(t=>{if(t.parentElement.classList.contains('tbl-wrap'))return
  const w=document.createElement('div');w.className='tbl-wrap';t.parentNode.insertBefore(w,t);w.appendChild(t)});
 
 const _tv=document.getElementById('teamView');if(_tv)_tv.onclick=()=>{document.getElementById('teamBlank').hidden=true;document.getElementById('teamFrame').hidden=false};
+
+const _tf=document.getElementById('teamFrame');if(_tf)_tf.onclick=()=>{_tf.hidden=true;document.getElementById('teamBlank').hidden=false};

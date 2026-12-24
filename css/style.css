@@ -549,3 +549,5 @@ h1,h2,h3,p,td,th{overflow-wrap:break-word}
 @media(max-width:700px){.cover-uni{font-size:.85rem!important}.cover-dept{font-size:.65rem!important}.cover-kind{font-size:.6rem!important}.cover-title{font-size:.92rem!important}.cover-authors b,.cover-sup b{font-size:.72rem!important}.cover-authors span,.cover-sup span{font-size:.62rem!important}.cover-date{font-size:.7rem!important}}
 
 .team-blank{width:min(420px,88vw);text-align:center;padding:38px 20px;border-radius:22px;border:2px dashed #22c55e;background:linear-gradient(160deg,rgba(34,197,94,.14),rgba(234,179,8,.1));animation:teamFloat 5s ease-in-out infinite}.team-blank-icon{font-size:2.6rem}.team-blank h3{margin:10px 0 16px}
+
+.team-blank{aspect-ratio:649/720;display:grid;place-content:center;justify-items:center}.team-frame{cursor:pointer;animation:teamIn .7s cubic-bezier(.22,1,.36,1) both,teamFloat 5s ease-in-out .7s infinite}@keyframes teamIn{from{opacity:0;transform:scale(.92) rotateX(12deg)}to{opacity:1;transform:scale(1)}}
