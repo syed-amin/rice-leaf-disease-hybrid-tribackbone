@@ -17,7 +17,7 @@ themeBtn.onclick=()=>{const t=document.documentElement.dataset.theme==='dark'?'l
 $('#menuBtn').onclick=()=>$('#mainNav').classList.toggle('open');
 $$('#mainNav a').forEach(a=>a.onclick=()=>$('#mainNav').classList.remove('open'));
 addEventListener('scroll',()=>{const d=document.documentElement;$('#scrollProgress').style.width=(scrollY/Math.max(1,d.scrollHeight-innerHeight)*100)+'%';$('#topbar').classList.toggle('scrolled',scrollY>40);$('#toTop').classList.toggle('show',scrollY>600);
- let cur='home';['home','paper','testing','model','results','dataset','about'].forEach(id=>{const el=document.getElementById(id);if(el&&el.getBoundingClientRect().top<180)cur=id});
+ let cur='home';['home','paper','testing','model','results','dataset','references','about'].forEach(id=>{const el=document.getElementById(id);if(el&&el.getBoundingClientRect().top<180)cur=id});
  $$('#mainNav a').forEach(a=>a.classList.toggle('active',a.getAttribute('href')==='#'+cur));},{passive:true});
 $('#toTop').onclick=()=>scrollTo({top:0,behavior:'smooth'});
 
@@ -82,13 +82,104 @@ const coverHTML=`<div class="cover">
   <div class="cover-date">October 2026</div>
  </div>
 </div>`;
+
+/* ---- v6: format raw page text into organized book typography ---- */
+function hlText(t){let h=esc(t);
+ if(query&&query.length>=3){const q=query.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+  h=h.replace(new RegExp('('+q+')','gi'),'<mark>$1</mark>')}return h}
+const FRONT_HEADS=/^(Approval Page|Declaration|Abstract|Acknowledgments|Table of Contents|List of Figures|List of Tables|List of Abbreviations|References)$/;
+function formatPage(raw){
+ const lines=(raw||'').split('\n').map(l=>l.trim());
+ const out=[];let para=[],list=[],data=[];
+ const flushPara=()=>{if(para.length){out.push(`<p class="pg-p">${hlText(para.join(' '))}</p>`);para=[]}};
+ const flushList=()=>{if(list.length){out.push(`<ul class="pg-list">${list.map(i=>`<li>${hlText(i)}</li>`).join('')}</ul>`);list=[]}};
+ const flushData=()=>{if(data.length){out.push(`<div class="pg-data-wrap"><div class="pg-data">${data.map(l=>hlText(l)).join('\n')}</div></div>`);data=[]}};
+ const flushAll=()=>{flushPara();flushList();flushData()};
+ for(const ln of lines){
+  if(!ln){flushAll();continue}
+  /* contents / list-of-figures dot-leader line */
+  const toc=ln.match(/^(.+?)\s*\.{4,}\s*(\d+)?$/);
+  if(toc&&ln.includes('....')){flushAll();
+   out.push(`<div class="pg-toc-line"><span>${hlText(toc[1].trim())}</span><i></i><b>${toc[2]||''}</b></div>`);continue}
+  if(/^Chapter \d+\s*:/.test(ln)){flushAll();out.push(`<h3 class="pg-chapter">${hlText(ln)}</h3>`);continue}
+  if(FRONT_HEADS.test(ln)||/^Appendix [A-C]\s*:/.test(ln)){flushAll();out.push(`<h3 class="pg-chapter">${hlText(ln)}</h3>`);continue}
+  /* numbered section heading: short, no sentence-ending period */
+  if(/^\d+(\.\d+){1,2}\s+[A-Z(]/.test(ln)&&ln.length<=78&&!/[.,;:]$/.test(ln)){flushAll();
+   const lvl=(ln.match(/\./g)||[]).length;
+   out.push(`<h4 class="pg-h${lvl>=2?' pg-h-sub':''}">${hlText(ln)}</h4>`);continue}
+  if(/^(Table|Figure)\s+\d+(\.\d+)?\s*[:.]/i.test(ln)){flushAll();
+   out.push(`<div class="pg-caption">${hlText(ln)}</div>`);continue}
+  if(/^_{5,}/.test(ln)){flushAll();out.push(`<div class="pg-sig">${hlText(ln)}</div>`);continue}
+  /* table-like data rows: header or rows ending in several numbers */
+  const nums=(ln.match(/\d+\.\d+|\d{2,}/g)||[]).length;
+  if(/^(Class\s+Precision|Model\s+|Accuracy\s|Precision\s+Recall)/.test(ln)||
+     (nums>=3&&ln.length<=72&&/\d\s*$/.test(ln)&&!/^[A-Z][a-z]+ [a-z]/.test(ln))||
+     (data.length&&nums>=2&&ln.length<=72&&/\d\s*$/.test(ln))){
+   flushPara();flushList();data.push(ln);continue}
+  if(data.length)flushData();
+  /* numbered / bulleted list item (wrapped lines join into the item) */
+  const li=ln.match(/^(?:[•\-\*]|\d+[.)])\s+(.*)$/);
+  if(li&&ln.length>12){flushPara();list.push(li[1]);continue}
+  if(list.length){ /* continuation of last list item or new paragraph */
+   if(/^[a-z(]/.test(ln)||list[list.length-1].length>60&&!/[.!?]$/.test(list[list.length-1])){
+    list[list.length-1]+=' '+ln;continue}
+   flushList()}
+  para.push(ln);
+  /* paragraph ends on a short line ending a sentence (PDF wrap heuristic) */
+  if(ln.length<=58&&/[.!?:”"]$/.test(ln))flushPara();
+ }
+ flushAll();
+ return out.join('')||'<p class="pg-p"></p>';
+}
+
+/* ---- v7: References — parsed from paper pages 53-54, each with link ---- */
+function parseReferences(){
+ const raw=((PAGES[52]||'')+'\n'+(PAGES[53]||''));
+ const start=raw.lastIndexOf('\nReferences\n');
+ const text=(start>=0?raw.slice(start+12):raw).replace(/\s*\n\s*/g,' ');
+ const parts=text.split(/(?=\[\d+\]\s)/).map(x=>x.trim()).filter(x=>/^\[\d+\]/.test(x));
+ return parts.map(part=>{
+  const m=part.match(/^\[(\d+)\]\s*(.*)$/);if(!m)return null;
+  let body=m[2].trim();
+  const urlM=body.match(/https?:\/\/[^\s]+/);
+  let url=urlM?urlM[0].replace(/[.,;]+$/,''):'';
+  body=body.replace(/\s*(?:Available:|pdf:)?\s*https?:\/\/[^\s]+/i,'').trim();
+  const tm=body.match(/^(.+?),\s*[“"](.+?)[,”"]\s*(.*)$/);
+  const authors=tm?tm[1].trim():'';const title=tm?tm[2].trim():body;
+  let venue=tm?tm[3].replace(/^,\s*/,'').trim():'';
+  const years=[...venue.matchAll(/\b(19|20)\d{2}\b/g)].map(x=>x[0]);
+  const year=years.length?years[years.length-1]:'';
+  let label='Open Link ↗';
+  if(!url){url='https://scholar.google.com/scholar?q='+encodeURIComponent('"'+title+'"');label='Google Scholar ↗'}
+  else if(/doi\.org/i.test(url))label='DOI ↗';
+  else if(/arxiv\.org/i.test(url))label='arXiv ↗';
+  else if(/mendeley/i.test(url))label='Mendeley Data ↗';
+  return {n:+m[1],authors,title,venue,year,url,label};
+ }).filter(Boolean);
+}
+const REFERENCES=parseReferences();
+const refCard=(r,cls='')=>`<article class="ref-card ${cls}" style="--d:${(r.n-1)%6*60}ms">
+ <div class="ref-top"><span class="ref-num">${r.n}</span>${r.year?`<span class="ref-year">${esc(r.year)}</span>`:''}</div>
+ <h3>${hlText(r.title)}</h3>
+ ${r.authors?`<p class="ref-authors">${hlText(r.authors)}</p>`:''}
+ ${r.venue?`<p class="ref-venue">${hlText(r.venue)}</p>`:''}
+ <a class="ref-link" href="${esc(r.url)}" target="_blank" rel="noopener noreferrer">${r.label}</a>
+</article>`;
+if($('#refGrid')){
+ $('#refGrid').innerHTML=REFERENCES.map(r=>refCard(r,'reveal')).join('');
+ $('#refCount').textContent=`${REFERENCES.length} references from the thesis — every card links to the paper, DOI or dataset.`;
+ $$('#refGrid .reveal').forEach(el=>io.observe(el));
+}
+
 function showPage(n,dir){const target=Math.max(1,Math.min(PAGES.length,n));
  if(dir===undefined)dir=target>page?1:target<page?-1:0;
  page=target;const view=$('#pageView');
+ view.classList.toggle('is-cover',page===1&&!query);
  if(page===1&&!query){view.innerHTML=coverHTML}
- else{let html=esc(PAGES[page-1]||'');
-  if(query){const q=query.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');html=html.replace(new RegExp('('+q+')','gi'),'<mark>$1</mark>')}
-  view.innerHTML=`<div class="pg-head">🌾 RICE LEAF DISEASE DETECTION · PAGE ${page} OF ${PAGES.length}</div><div class="pg-text">${html}</div><div class="pg-foot">— ${page} —</div>`}
+ else if(page>=53){const refs=page===53?REFERENCES.filter(r=>r.n<=6):REFERENCES.filter(r=>r.n>=7);
+  const before=page===53?formatPage((PAGES[52]||'').split('\nReferences\n')[0]):'';
+  view.innerHTML=`<div class="pg-head">🌾 RICE LEAF DISEASE DETECTION · PAGE ${page} OF ${PAGES.length}</div><div class="pg-text">${before}<h3 class="pg-chapter">📚 References</h3><div class="ref-book">${refs.map(r=>refCard(r,'ref-in-book')).join('')}</div></div><div class="pg-foot">— ${page} —</div>`}
+ else{view.innerHTML=`<div class="pg-head">🌾 RICE LEAF DISEASE DETECTION · PAGE ${page} OF ${PAGES.length}</div><div class="pg-text">${formatPage(PAGES[page-1]||'')}</div><div class="pg-foot">— ${page} —</div>`}
  view.style.fontSize=font+'rem';view.scrollTop=0;
  view.classList.remove('flip-next','flip-prev');void view.offsetWidth;
  if(dir) view.classList.add(dir>0?'flip-next':'flip-prev');
@@ -147,7 +238,7 @@ function setupPdfPages(){const wrap=$('#pdfPages');wrap.innerHTML='';pdfRendered
  $('#pdfPageCount').textContent=pdfDoc.numPages+' pages';}
 async function initPdf(){if(pdfLoading||pdfDoc)return;pdfLoading=true;$('#pdfLoading').style.display='grid';
  try{
-  if(!window.PAPER_PDF_B64)await loadScript('js/paper-pdf.js?v=4');
+  if(!window.PAPER_PDF_B64)await loadScript('js/paper-pdf.js?v=7');
   const bytes=pdfBytes();
   pdfUrl=URL.createObjectURL(new Blob([bytes],{type:'application/pdf'}));
   $('#pdfDownload').href=pdfUrl;
@@ -157,7 +248,7 @@ async function initPdf(){if(pdfLoading||pdfDoc)return;pdfLoading=true;$('#pdfLoa
   $('#pdfLoading').style.display='none';$('#pdfFrame').style.display='none';$('#pdfPages').style.display='block';
   setupPdfPages();
  }catch(err){ /* fallback: native iframe viewer */
-  try{if(!pdfUrl){if(!window.PAPER_PDF_B64)await loadScript('js/paper-pdf.js?v=4');
+  try{if(!pdfUrl){if(!window.PAPER_PDF_B64)await loadScript('js/paper-pdf.js?v=7');
     pdfUrl=URL.createObjectURL(new Blob([pdfBytes()],{type:'application/pdf'}));$('#pdfDownload').href=pdfUrl}
    $('#pdfPages').style.display='none';const f=$('#pdfFrame');f.style.display='block';
    f.src=pdfUrl+'#toolbar=1&navpanes=0&zoom='+pdfZoom;$('#pdfLoading').style.display='none';
