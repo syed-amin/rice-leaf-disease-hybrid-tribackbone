@@ -320,3 +320,7 @@ html[data-theme=light] .toc-num{color:#15803d;background:#dcfce7;border-color:#b
  .toc-group button:hover{transform:none}
 }
 @media(prefers-reduced-motion:reduce){.toc-group.open .toc-items{animation:none!important}}
+
+/* pdf toolbar mobile neat */
+.pdf-dl{white-space:nowrap;display:inline-flex;align-items:center;gap:6px}
+@media(max-width:560px){.pdf-bar{gap:8px!important}.pdf-bar button,.pdf-dl{min-height:44px;padding:8px 12px!important;font-size:.92rem}.pdf-dl{flex:0 0 auto}}
