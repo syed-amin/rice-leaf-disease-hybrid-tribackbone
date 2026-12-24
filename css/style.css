@@ -587,3 +587,5 @@ h1,h2,h3,p,td,th{overflow-wrap:break-word}
 html[data-theme=light] .hero-mu{filter:none}
 .hero h1 .grad2{white-space:nowrap}
 @media(min-width:901px){.hero h1{font-size:3.1rem!important}}
+.team-photo{padding-top:18px!important;padding-bottom:18px!important}
+@media(min-width:901px){.team-blank,.team-frame{width:340px!important}footer{padding:20px!important}.footer-inner{gap:8px!important}}
