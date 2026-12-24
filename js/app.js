@@ -373,7 +373,7 @@ function analyse(img,seedStr){
 
 /* ---- v3 extras: share, class modal, TOC drawer, table wrap ---- */
 function toast(msg){const t=$('#toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2600)}
-$('#shareBtn').onclick=async()=>{const data={title:document.title,text:'Rice Leaf Disease Detection — Hybrid Tri-Backbone thesis (97.66% validation)',url:location.href};
+const _sb=$('#shareBtn');if(_sb)_sb.onclick=async()=>{const data={title:document.title,text:'Rice Leaf Disease Detection — Hybrid Tri-Backbone thesis (97.66% validation)',url:location.href};
  try{if(navigator.share)await navigator.share(data);else{await navigator.clipboard.writeText(location.href);toast('🔗 Link copied!')}}catch(e){}};
 function closeClass(){$('#classModal').classList.add('hidden');document.body.style.overflow=''}
 function openClass(i){const c=CLASSES[i];if(!c)return;
