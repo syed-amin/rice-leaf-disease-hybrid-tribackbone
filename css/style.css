@@ -591,3 +591,6 @@ html[data-theme=light] .hero-mu{filter:none}
 @media(min-width:901px){.team-blank,.team-frame{width:340px!important}footer{padding:20px!important}.footer-inner{gap:8px!important}}
 .hero-mu{width:110px!important;margin-bottom:6px!important}
 @media(min-width:901px){.hero{padding-top:18px!important}.hero h1{font-size:2.9rem!important;line-height:1.12!important}}
+html[data-theme=light] #topbar{background:rgba(255,255,255,.88)!important;border-bottom:1px solid #bbf7d0;box-shadow:0 10px 30px rgba(22,163,74,.12)}
+html[data-theme=light] #mainNav a{color:#14532d}html[data-theme=light] #mainNav a.active,html[data-theme=light] #mainNav a:hover{color:#16a34a}
+html[data-theme=light] body{background:linear-gradient(180deg,#f0fdf4,#ecfdf5)}
