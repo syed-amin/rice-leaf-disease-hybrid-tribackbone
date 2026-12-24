@@ -5,7 +5,7 @@
 <title>Rice Leaf Disease Detection — Hybrid Tri-Backbone Thesis</title>
 <meta name="description" content="Rice Leaf Disease Detection Using Hybrid Deep Learning Model (CNN + Transformer) — BSc thesis by Syed Amin Hussain & Al Arafat Hussain Sabbir, Metropolitan University, Sylhet. 97.66% validation, 96.10% external.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=Inter:wght@400;500;600&family=Hind+Siliguri:wght@400;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=1">
+<link rel="stylesheet" href="css/style.css?v=2">
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('riceTheme')||'dark'}catch(e){}</script>
 </head>
 <body>
@@ -32,6 +32,7 @@
   <p class="lead">Eight rice leaf conditions identified from a single photo by a <b>Hybrid Tri-Backbone</b> model — EfficientNet-B0 + ConvNeXt-Tiny + DaViT-Tiny — joined by an <b>adaptive softmax attention gate</b> that decides, for every image, how much to trust each backbone.</p>
   <div class="hero-btns">
    <a class="btn primary" href="#paper">📖 Read the Thesis</a>
+   <button class="btn pdf-open" type="button">📄 View PDF</button>
    <a class="btn" href="#testing">🧪 Try Testing Demo</a>
    <a class="btn ghost" href="https://github.com/syed-amin/rice-leaf-disease-hybrid-tribackbone" target="_blank" rel="noopener">View Code on GitHub ↗</a>
   </div>
@@ -82,7 +83,8 @@
 <!-- PAPER -->
 <section id="paper" class="section">
  <h2>📖 Thesis Paper — Book Reader</h2>
- <p class="sub">Full thesis text, page by page (54 pages). Search inside, change font size, jump to any page. Figures/tables are in the original PDF &amp; GitHub repo.</p>
+ <p class="sub">Read it two ways: the beautiful <b>book reader</b> below (cover, organized contents, page animation), or open the <b>original PDF</b> with zoom &amp; download.</p>
+ <div class="paper-actions"><button class="btn primary pdf-open" type="button">📄 View PDF</button><a class="btn" href="#paper">📖 Book Reader</a></div>
  <div class="book reveal">
   <div class="book-bar">
    <button id="prevPage">← Prev</button>
@@ -91,16 +93,12 @@
    <input id="pageJump" type="number" min="1" max="54" placeholder="Go to page">
    <input id="paperSearch" type="search" placeholder="🔎 Search in paper…">
    <button id="fontMinus" title="Smaller text">A−</button><button id="fontPlus" title="Bigger text">A+</button>
-   <a class="btn small" href="https://github.com/syed-amin/rice-leaf-disease-hybrid-tribackbone" target="_blank" rel="noopener">GitHub Repo ↗</a>
+   <button class="btn small primary pdf-open" type="button">📄 View PDF</button>
   </div>
   <div class="book-body">
    <aside class="toc">
-    <h3>Contents</h3>
-    <button data-page="1">Title Page</button><button data-page="4">Abstract</button>
-    <button data-page="11">Ch 1 · Introduction</button><button data-page="14">Ch 2 · Literature Review</button>
-    <button data-page="17">Ch 3 · Methodology</button><button data-page="28">Ch 4 · Results</button>
-    <button data-page="45">Ch 5 · Discussion</button><button data-page="48">Ch 6 · Conclusion &amp; Future Work</button>
-    <button data-page="50">Appendices</button><button data-page="53">References</button>
+    <h3>📑 List of Contents</h3>
+    <div id="tocList"></div>
     <p class="toc-note" id="searchInfo"></p>
    </aside>
    <article id="pageView" class="page-view"></article>
@@ -225,8 +223,22 @@
  <p>🌾 Rice Leaf Disease Detection — Hybrid Tri-Backbone · Syed Amin Hussain &amp; Al Arafat Hussain Sabbir · Metropolitan University, Sylhet · October 2026</p>
  <a href="https://github.com/syed-amin/rice-leaf-disease-hybrid-tribackbone" target="_blank" rel="noopener">github.com/syed-amin/rice-leaf-disease-hybrid-tribackbone</a>
 </footer>
+<div id="pdfModal" class="pdf-modal hidden" role="dialog" aria-modal="true" aria-label="Thesis PDF viewer">
+ <div class="pdf-backdrop" id="pdfBackdrop"></div>
+ <div class="pdf-box">
+  <div class="pdf-head">
+   <div class="pdf-title">📄 Rice Leaf Disease Detection — Thesis Paper<small>Syed Amin Hussain &amp; Al Arafat Hussain Sabbir · Metropolitan University · Oct 2026</small></div>
+   <div class="pdf-tools">
+    <button id="pdfZoomOut" title="Zoom out">−</button><span id="pdfZoomLabel">100%</span><button id="pdfZoomIn" title="Zoom in">+</button>
+    <a id="pdfDownload" class="pdf-dl" href="#" download="Rice_Leaf_Disease_Detection_Thesis.pdf">⬇ Download</a>
+    <button id="pdfClose" title="Close">✕</button>
+   </div>
+  </div>
+  <div class="pdf-body"><div id="pdfLoading">⏳ Loading thesis PDF…</div><iframe id="pdfFrame" title="Thesis PDF"></iframe></div>
+ </div>
+</div>
 <button id="toTop" aria-label="Back to top">↑</button>
-<script src="js/paper.js?v=1"></script>
-<script src="js/app.js?v=1"></script>
+<script src="js/paper.js?v=2"></script>
+<script src="js/app.js?v=2"></script>
 </body>
 </html>

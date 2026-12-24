@@ -47,26 +47,92 @@ $$('.reveal').forEach(el=>io.observe(el));
 /* ---- Paper book reader ---- */
 const PAGES=window.PAPER_PAGES||[];let page=1,font=1.02,query='';
 const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-function showPage(n){page=Math.max(1,Math.min(PAGES.length,n));let text=PAGES[page-1]||'';
- let html=esc(text);
- if(query){const q=query.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');html=html.replace(new RegExp('('+q+')','gi'),'<mark>$1</mark>')}
- $('#pageView').innerHTML=`<div class="pg-head">🌾 RICE LEAF DISEASE DETECTION · PAGE ${page} OF ${PAGES.length}</div>`+html;
- $('#pageView').style.fontSize=font+'rem';$('#pageView').scrollTop=0;
+/* Organized List of Contents: [group, [[label, pdfPage, thesisPage],...]] */
+const TOC=[
+ ['📕 Front Matter',[['Cover Page',1,''],['Approval Page',2,''],['Declaration',3,''],['Abstract',4,''],['Acknowledgments',5,''],['Table of Contents',6,''],['List of Figures',8,''],['List of Tables',9,''],['List of Abbreviations',10,'']]],
+ ['1 · Introduction',[['1.1 Background and Motivation',11,'1'],['1.2 Problem Statement',12,'2'],['1.3 Research Objectives',12,'2'],['1.4 Scope and Limitations',13,'3'],['1.5 Contributions and Novelty',13,'3'],['1.6 Thesis Organization',14,'4']]],
+ ['2 · Literature Review',[['2.1 Theoretical Framework',15,'5'],['2.2 Review of Prior Work',16,'6'],['2.3 Research Gap',17,'7'],['2.4 Summary',17,'7']]],
+ ['3 · Methodology',[['3.1 Overall Approach',17,'7'],['3.2 Materials / Software',18,'8'],['3.3.1 Dataset',19,'9'],['3.3.2 Preprocessing',22,'12'],['3.3.3 Data Augmentation',22,'12'],['3.3.4 External Dataset & MD5 Check',23,'13'],['3.4 Model Architectures',23,'13'],['3.4.5 Hybrid Tri-Backbone + Gate',24,'14'],['3.4.6 Training Procedure',26,'16'],['3.5 Procedure',27,'17'],['3.6 Data Analysis Methods',27,'17'],['3.7 Validation Approach',28,'18']]],
+ ['4 · Results',[['4.1 Individual Backbone Results',29,'19'],['4.2 Hybrid Tri-Backbone Results',33,'23'],['4.3.1 External Validation',36,'26'],['4.3.2 Gate Attention Weights',39,'29'],['4.3.3 Efficiency & Inference Time',40,'30'],['4.3.4 Robustness Test',41,'31'],['4.3.5 McNemar Statistical Test',41,'31'],['4.3.6 t-SNE & Grad-CAM',42,'32'],['4.4 Summary of Key Findings',44,'34']]],
+ ['5 · Discussion',[['5.1 Interpretation of Results',45,'35'],['5.2 Comparison with Prior Work',45,'35'],['5.3 Sources of Error & Limitations',46,'36'],['5.4 Practical / Theoretical Implications',46,'36'],['5.5 Answers to Research Questions',47,'37'],['5.6 Ethical & Practical Considerations',47,'37']]],
+ ['6 · Conclusion & Future Work',[['6.1 Summary of Contributions',48,'38'],['6.2 Conclusions',48,'38'],['6.3.1 Cross-Attention Fusion (Future)',48,'38'],['6.3.2 Other Ideas',50,'40'],['6.4 Final Remarks',50,'40']]],
+ ['📚 Appendices & References',[['Appendix A · Supplementary Data',50,'40'],['Appendix B · Glossary',52,''],['Appendix C · Work Completed',53,''],['References',53,'']]]];
+$('#tocList').innerHTML=TOC.map(([g,items],gi)=>`<div class="toc-group" style="--d:${gi*70}ms"><div class="toc-group-title">${g}</div>${items.map(([label,pg,tp])=>`<button data-page="${pg}"><span>${label}</span><small>${tp?'p. '+tp:''}</small></button>`).join('')}</div>`).join('');
+const coverHTML=`<div class="cover">
+ <div class="cover-frame">
+  <img class="cover-logo" src="https://upload.wikimedia.org/wikipedia/commons/0/0d/MU_Logo.svg" alt="Metropolitan University logo" onerror="this.outerHTML='<div class=&quot;cover-crest&quot;>🎓<span>MU</span></div>'">
+  <div class="cover-uni">Metropolitan University, Sylhet</div>
+  <div class="cover-dept">Department of Computer Science and Engineering</div>
+  <div class="cover-rule"><span>🌾</span></div>
+  <div class="cover-kind">A Thesis Report</div>
+  <p class="cover-sub">Submitted in partial fulfillment of the requirements for the degree of<br><b>Bachelor of Science in Computer Science and Engineering</b></p>
+  <h2 class="cover-title">Rice Leaf Disease Detection Using Hybrid Deep Learning Model <span>(CNN + Transformer)</span></h2>
+  <div class="cover-authors">
+   <div><small>Submitted By</small><b>Syed Amin Hussain</b><span>ID: 222-115-062 · Section 57:B</span></div>
+   <div><small>Submitted By</small><b>Al Arafat Hussain Sabbir</b><span>ID: 222-115-063 · Section 57:B</span></div>
+  </div>
+  <div class="cover-sup"><small>Under the Supervision of</small><b>Samia Rahman Rima</b><span>Senior Lecturer, Dept. of CSE</span></div>
+  <div class="cover-date">October 2026</div>
+ </div>
+</div>`;
+function showPage(n,dir){const target=Math.max(1,Math.min(PAGES.length,n));
+ if(dir===undefined)dir=target>page?1:target<page?-1:0;
+ page=target;const view=$('#pageView');
+ if(page===1&&!query){view.innerHTML=coverHTML}
+ else{let html=esc(PAGES[page-1]||'');
+  if(query){const q=query.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');html=html.replace(new RegExp('('+q+')','gi'),'<mark>$1</mark>')}
+  view.innerHTML=`<div class="pg-head">🌾 RICE LEAF DISEASE DETECTION · PAGE ${page} OF ${PAGES.length}</div><div class="pg-text">${html}</div><div class="pg-foot">— ${page} —</div>`}
+ view.style.fontSize=font+'rem';view.scrollTop=0;
+ view.classList.remove('flip-next','flip-prev');void view.offsetWidth;
+ if(dir) view.classList.add(dir>0?'flip-next':'flip-prev');
  $('#pageInfo').textContent=`Page ${page} / ${PAGES.length}`;
- $('#readProgress').style.width=(page/PAGES.length*100)+'%';}
-$('#prevPage').onclick=()=>showPage(page-1);$('#nextPage').onclick=()=>showPage(page+1);
+ $('#readProgress').style.width=(page/PAGES.length*100)+'%';
+ $('#prevPage').disabled=page<=1;$('#nextPage').disabled=page>=PAGES.length;
+ /* active TOC: last entry at or before current page */
+ let active=null;$$('#tocList button').forEach(b=>{b.classList.remove('active');if(+b.dataset.page<=page)active=b});
+ if(active){active.classList.add('active');active.scrollIntoView({block:'nearest',behavior:'smooth'})}}
+$('#prevPage').onclick=()=>showPage(page-1,-1);$('#nextPage').onclick=()=>showPage(page+1,1);
 $('#pageJump').onchange=e=>showPage(parseInt(e.target.value)||1);
-$$('.toc button').forEach(b=>b.onclick=()=>showPage(parseInt(b.dataset.page)));
-$('#fontPlus').onclick=()=>{font=Math.min(1.35,font+.06);showPage(page)};
-$('#fontMinus').onclick=()=>{font=Math.max(.82,font-.06);showPage(page)};
+$$('#tocList button').forEach(b=>b.onclick=()=>showPage(parseInt(b.dataset.page)));
+$('#fontPlus').onclick=()=>{font=Math.min(1.35,font+.06);showPage(page,0)};
+$('#fontMinus').onclick=()=>{font=Math.max(.82,font-.06);showPage(page,0)};
 $('#paperSearch').oninput=e=>{query=e.target.value.trim();
- if(query.length<3){$('#searchInfo').textContent='';showPage(page);return}
+ if(query.length<3){$('#searchInfo').textContent='';showPage(page,0);return}
  const hits=PAGES.map((p,i)=>p.toLowerCase().includes(query.toLowerCase())?i+1:null).filter(Boolean);
  $('#searchInfo').textContent=hits.length?`Found on ${hits.length} page(s): ${hits.slice(0,12).join(', ')}${hits.length>12?'…':''}`:'Not found in the paper.';
- if(hits.length)showPage(hits[0]);else showPage(page)};
+ showPage(hits.length?hits[0]:page,0)};
 addEventListener('keydown',e=>{if(e.target.matches('input,textarea'))return;
- if(e.key==='ArrowRight')showPage(page+1);if(e.key==='ArrowLeft')showPage(page-1)});
-showPage(1);
+ if(!$('#pdfModal').classList.contains('hidden'))return;
+ if(e.key==='ArrowRight')showPage(page+1,1);if(e.key==='ArrowLeft')showPage(page-1,-1)});
+/* swipe to turn page */
+let touchX=null;const pv=$('#pageView');
+pv.addEventListener('touchstart',e=>touchX=e.touches[0].clientX,{passive:true});
+pv.addEventListener('touchend',e=>{if(touchX===null)return;const dx=e.changedTouches[0].clientX-touchX;
+ if(Math.abs(dx)>70)showPage(page+(dx<0?1:-1),dx<0?1:-1);touchX=null},{passive:true});
+showPage(1,0);
+
+/* ---- PDF viewer modal (like CV viewer) ---- */
+let pdfUrl=null,pdfZoom=100,pdfLoading=false;
+function setPdfZoom(z){pdfZoom=Math.max(50,Math.min(300,z));$('#pdfZoomLabel').textContent=pdfZoom+'%';
+ if(pdfUrl)$('#pdfFrame').src=pdfUrl+'#toolbar=1&navpanes=0&zoom='+pdfZoom}
+function openPdf(){const m=$('#pdfModal');m.classList.remove('hidden');document.body.style.overflow='hidden';
+ if(pdfUrl){setPdfZoom(pdfZoom);return}
+ if(pdfLoading)return;pdfLoading=true;$('#pdfLoading').style.display='grid';
+ const done=()=>{try{const b64=window.PAPER_PDF_B64,bin=atob(b64),bytes=new Uint8Array(bin.length);
+   for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
+   pdfUrl=URL.createObjectURL(new Blob([bytes],{type:'application/pdf'}));
+   $('#pdfDownload').href=pdfUrl;$('#pdfLoading').style.display='none';setPdfZoom(pdfZoom);
+  }catch(err){$('#pdfLoading').textContent='PDF could not be loaded. Please use the book reader below.'}};
+ if(window.PAPER_PDF_B64){setTimeout(done,30)}
+ else{const sc=document.createElement('script');sc.src='js/paper-pdf.js?v=2';
+  sc.onload=()=>setTimeout(done,30);sc.onerror=()=>{$('#pdfLoading').textContent='PDF could not be loaded. Please use the book reader below.'};
+  document.body.appendChild(sc)}}
+function closePdf(){$('#pdfModal').classList.add('hidden');document.body.style.overflow=''}
+$$('.pdf-open').forEach(b=>b.onclick=openPdf);
+$('#pdfClose').onclick=closePdf;$('#pdfBackdrop').onclick=closePdf;
+$('#pdfZoomIn').onclick=()=>setPdfZoom(pdfZoom+25);
+$('#pdfZoomOut').onclick=()=>setPdfZoom(pdfZoom-25);
+addEventListener('keydown',e=>{if(e.key==='Escape')closePdf()});
 
 /* ---- Testing demo (simulated, clearly labelled) ---- */
 const drop=$('#dropZone'),fileInput=$('#fileInput');
