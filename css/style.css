@@ -539,3 +539,5 @@ h1,h2,h3,p,td,th{overflow-wrap:break-word}
  .paper-actions{gap:9px}
 }
 @media(prefers-reduced-motion:reduce){.footer-nav a:hover,.footer-gh:hover{transform:none}}
+
+@media(max-width:700px){.hide-mobile{display:none}}
