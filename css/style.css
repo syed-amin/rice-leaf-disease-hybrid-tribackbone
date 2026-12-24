@@ -613,3 +613,4 @@ html[data-theme=light] body{background:linear-gradient(180deg,#f0fdf4,#ecfdf5)}
 .team-frame{width:min(420px,88vw)!important}
 .team-blank[hidden],.team-frame[hidden]{display:none!important}
 .team-photo{width:100%!important}.team-blank,.team-frame{margin-left:auto!important;margin-right:auto!important;justify-self:center!important}
+@media(min-width:901px){.site-footer{padding:10px 24px!important}.footer-inner{display:flex!important;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px 22px!important;max-width:1240px;margin:auto}.footer-brand small,.footer-meta{display:none!important}.footer-authors{margin:0!important}.footer-nav{margin:0!important}.footer-gh{margin:0!important}}
