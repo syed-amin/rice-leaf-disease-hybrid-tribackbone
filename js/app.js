@@ -337,3 +337,5 @@ $('#tocToggle').onclick=()=>{const toc=$('#tocAside');toc.classList.toggle('open
 $$('#tocList button').forEach(b=>b.addEventListener('click',()=>{if(innerWidth<=860)$('#tocAside').classList.remove('open')}));
 $$('table').forEach(t=>{if(t.parentElement.classList.contains('tbl-wrap'))return;
  const w=document.createElement('div');w.className='tbl-wrap';t.parentNode.insertBefore(w,t);w.appendChild(t)});
+
+const _tv=document.getElementById('teamView');if(_tv)_tv.onclick=()=>{document.getElementById('teamBlank').hidden=true;document.getElementById('teamFrame').hidden=false};
