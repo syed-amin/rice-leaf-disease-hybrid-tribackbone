@@ -81,6 +81,15 @@ h1{font-size:clamp(2rem,4.6vw,3.4rem);line-height:1.14;margin:18px 0}
 #predStatus{color:var(--muted);font-size:.86rem}
 .pred-result{text-align:center;padding:20px 10px}.pred-leaf{font-size:3.4rem}.pred-result h3{font-size:1.55rem;margin:6px 0}
 .pred-result .conf{font-size:2.2rem;font-weight:800;color:var(--lime);font-family:Sora}
+.not-leaf{max-width:430px;margin:4px auto;padding:26px 22px;border:2px dashed #f59e0b;border-radius:22px;background:linear-gradient(160deg,rgba(245,158,11,.16),rgba(250,204,21,.06));box-shadow:0 16px 38px rgba(245,158,11,.16);animation:notLeafIn .55s cubic-bezier(.22,1,.36,1) both}
+.not-leaf .warn-icon{font-size:3rem;line-height:1;filter:drop-shadow(0 8px 16px rgba(245,158,11,.35))}
+.not-leaf h3{color:#fbbf24;margin:12px 0 6px}
+.not-leaf p{color:var(--muted)}
+.not-leaf .leaf-tip{display:inline-block;margin-top:14px;padding:7px 13px;border-radius:999px;background:rgba(34,197,94,.14);border:1px solid rgba(74,222,128,.45);color:var(--lime);font-size:.84rem;font-weight:700}
+html[data-theme=light] .not-leaf h3{color:#b45309}
+html[data-theme=light] .not-leaf .leaf-tip{color:#15803d}
+@keyframes notLeafIn{from{opacity:0;transform:translateY(12px) scale(.97)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.not-leaf{animation:none}}
 .bar-row{display:grid;grid-template-columns:150px 1fr 52px;gap:10px;align-items:center;margin:8px 0;font-size:.86rem}
 .bar{height:13px;background:var(--bg2);border-radius:999px;overflow:hidden;border:1px solid var(--border)}
 .bar i{display:block;height:100%;width:0;border-radius:999px;background:linear-gradient(90deg,var(--green),var(--lime));transition:width 1s cubic-bezier(.2,.9,.3,1)}

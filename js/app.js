@@ -283,9 +283,64 @@ $('#sampleBtn').onclick=()=>{const c=document.createElement('canvas');c.width=c.
  for(let i=0;i<26;i++){x.fillStyle=i%3?'#7c4a12':'#d6c25a';x.beginPath();x.ellipse(60+Math.random()*180,30+Math.random()*240,5+Math.random()*9,3+Math.random()*6,Math.random()*3,0,7);x.fill()}
  const img=$('#previewImg');img.src=c.toDataURL();img.style.display='block';$('#dropHint').style.display='none';
  img.onload=()=>analyse(img,'sample-leaf');if(img.complete)analyse(img,'sample-leaf');};
+let analyseToken=0;
+function rgbToHsv(r,g,b){r/=255;g/=255;b/=255;const mx=Math.max(r,g,b),mn=Math.min(r,g,b),d=mx-mn;
+ let h=0;if(d){if(mx===r)h=((g-b)/d)%6;else if(mx===g)h=(b-r)/d+2;else h=(r-g)/d+4;h*=60;if(h<0)h+=360}
+ return[h,mx?d/mx:0,mx]}
+/* Reject people / sky / buildings / rooms: a rice-leaf close-up must dominate
+   the centre crop with saturated green or yellow-green, including the core
+   and at least 3 quadrants, without much skin, sky/white or dark clothing. */
+function leafCheck(img){
+ try{
+  const iw=img.naturalWidth||img.width,ih=img.naturalHeight||img.height;
+  if(!iw||!ih)return{pass:false};
+  const cw=Math.max(1,Math.round(iw*.70)),ch=Math.max(1,Math.round(ih*.76));
+  const sx=Math.round((iw-cw)/2),sy=Math.round((ih-ch)/2);
+  const c=document.createElement('canvas');c.width=c.height=96;
+  const x=c.getContext('2d',{willReadFrequently:true});
+  x.drawImage(img,sx,sy,cw,ch,0,0,96,96);
+  const d=x.getImageData(0,0,96,96).data;
+  let leaf=0,skin=0,sky=0,dark=0,coreLeaf=0,coreTotal=0;
+  const quadLeaf=[0,0,0,0],quadTotal=[0,0,0,0];
+  for(let yy=0;yy<96;yy++)for(let xx=0;xx<96;xx++){
+   const i=(yy*96+xx)*4,r=d[i],g=d[i+1],b=d[i+2];
+   const[hue,sat,val]=rgbToHsv(r,g,b);
+   const strong=hue>=65&&hue<=170&&sat>=.18&&val>=.12&&g>=r-8&&g>b+8;
+   const yellowGreen=hue>=40&&hue<65&&sat>=.28&&val>=.25&&g>b+35;
+   const paleGreen=hue>=60&&hue<=170&&sat>=.08&&sat<.18&&val>.35&&g>=r-5&&g>b;
+   const leafWeight=(strong||yellowGreen)?1:paleGreen?.6:0;
+   leaf+=leafWeight;
+   const q=(yy>=48?2:0)+(xx>=48?1:0);quadLeaf[q]+=leafWeight;quadTotal[q]++;
+   if(xx>=27&&xx<69&&yy>=27&&yy<69){coreLeaf+=leafWeight;coreTotal++}
+   if(r>80&&g>45&&b>=42&&r>g&&g>b&&r-g>=12&&r-g<=78&&g-b>=8&&g-b<=58&&sat>=.16&&sat<=.62&&hue>=6&&hue<=42)skin++;
+   if((b>=g&&b>r&&val>.25)||(sat<.12&&val>.72))sky++;
+   if(val<.22&&sat<.35)dark++;
+  }
+  const total=96*96,leafRatio=leaf/total,coreRatio=coreLeaf/coreTotal;
+  const skinRatio=skin/total,skyRatio=sky/total,darkRatio=dark/total;
+  const greenQuads=quadLeaf.filter((v,i)=>v/quadTotal[i]>=.26).length;
+  const pass=leafRatio>=.40&&coreRatio>=.36&&greenQuads>=3&&skinRatio<.06&&(skyRatio+darkRatio)<.50;
+  return{pass,leafRatio,coreRatio,greenQuads,skinRatio,skyRatio,darkRatio};
+ }catch(e){return{pass:false}}
+}
 function analyse(img,seedStr){
- $('#predStatus').textContent='Scanning leaf… (demo)';
+ const token=++analyseToken;
+ $('#predStatus').textContent='Checking photo…';
  $('#testScan').style.display='block';
+ $('#confBars').innerHTML='';$('#gateBars').innerHTML='';
+ const gateTitle=$('#gateTitle');if(gateTitle)gateTitle.style.display='none';
+ const check=leafCheck(img);
+ if(!check.pass){
+  setTimeout(()=>{if(token!==analyseToken)return;
+   $('#testScan').style.display='none';
+   $('#predStatus').textContent='Photo rejected — not a rice leaf';
+   $('#predResult').innerHTML=`<div class="not-leaf"><div class="warn-icon">⚠️</div><h3>Not a rice leaf photo</h3><p>Please upload a clear rice leaf close-up.</p><span class="leaf-tip">🍃 Leaf should fill most of the photo</span></div>`;
+   $('#confBars').innerHTML='';$('#gateBars').innerHTML='';
+   if(gateTitle)gateTitle.style.display='none';
+  },750);
+  return;
+ }
+ $('#predStatus').textContent='Scanning leaf… (demo)';
  /* simple colour features -> deterministic simulated scores */
  const c=document.createElement('canvas');c.width=c.height=60;const x=c.getContext('2d');
  try{x.drawImage(img,0,0,60,60)}catch(e){}
@@ -304,7 +359,9 @@ function analyse(img,seedStr){
   return s});
  const sum=raw.reduce((a,b)=>a+b,0),probs=raw.map(v=>v/sum*100);
  const order=probs.map((p,i)=>[p,i]).sort((a,b)=>b[0]-a[0]),top=CLASSES[order[0][1]];
- setTimeout(()=>{$('#testScan').style.display='none';
+ setTimeout(()=>{if(token!==analyseToken)return;
+  $('#testScan').style.display='none';
+  if(gateTitle)gateTitle.style.display='';
   $('#predStatus').textContent='Demo result — not the trained model';
   $('#predResult').innerHTML=`<div class="pred-leaf">${top.ico}</div><h3>${top.n}</h3><div class="conf">${order[0][0].toFixed(1)}%</div><p>${top.d}</p><p><small>Real hybrid model validation accuracy: 97.66% · external: 96.10% (thesis). Run the real model from the GitHub repo.</small></p>`;
   bars($('#confBars'),order.slice(0,4).map(([p,i])=>[CLASSES[i].n,+p.toFixed(1)]));

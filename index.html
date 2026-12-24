@@ -6,7 +6,7 @@
 <meta name="description" content="Rice Leaf Disease Detection Using Hybrid Deep Learning Model (CNN + Transformer) — BSc thesis by Syed Amin Hussain & Al Arafat Hussain Sabbir, Metropolitan University, Sylhet. 97.66% validation, 96.10% external.">
 <meta property="og:type" content="website"><meta property="og:title" content="Rice Leaf Disease Detection — Hybrid Deep Learning Model (CNN + Transformer)"><meta property="og:description" content="BSc thesis by Syed Amin Hussain, Metropolitan University, Sylhet. 97.66% validation, 96.10% external. Read the paper, view PDF and try testing demo."><meta property="og:url" content="https://syed-amin.github.io/rice-leaf-disease-hybrid-tribackbone/"><meta property="og:image" content="https://syed-amin.github.io/rice-leaf-disease-hybrid-tribackbone/img/share-preview.jpg"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Rice Leaf Disease Detection — Hybrid Tri-Backbone Thesis"><meta name="twitter:description" content="97.66% validation · 96.10% external · Metropolitan University, Sylhet"><meta name="twitter:image" content="https://syed-amin.github.io/rice-leaf-disease-hybrid-tribackbone/img/share-preview.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=Inter:wght@400;500;600&family=Hind+Siliguri:wght@400;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=30">
+<link rel="stylesheet" href="css/style.css?v=31">
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('riceTheme')||'dark'}catch(e){}</script>
 </head>
 <body>
@@ -108,7 +108,7 @@
 <!-- TESTING -->
 <section id="testing" class="section">
  <h2>🧪 Testing — Try a Leaf Photo</h2>
- <p class="sub"><b>Demo UI:</b> this web demo previews your photo and shows how the model’s answer would look. It does <b>not</b> run the trained 62.32M-parameter model in the browser — real inference code &amp; weights route is in the GitHub repo. Demo prediction is simulated from image colours.</p>
+ <p class="sub"><b>Demo UI:</b> this web demo previews your photo and shows how the model’s answer would look. It does <b>not</b> run the trained 62.32M-parameter model in the browser — real inference code &amp; weights route is in the GitHub repo. Only a clear rice-leaf close-up passes the demo check; other photos are rejected. Demo prediction is simulated from image colours.</p>
  <div class="test-grid reveal">
   <div class="drop" id="dropZone">
    <input type="file" id="fileInput" accept="image/*" hidden>
@@ -120,7 +120,7 @@
    <div class="predict-head"><h3>Model Answer <span class="demo-badge">DEMO</span></h3><span id="predStatus">Waiting for a photo…</span></div>
    <div id="predResult" class="pred-result"><div class="pred-leaf">🌾</div><p>Upload a leaf photo to see the predicted class, confidence and the gate’s trust in each backbone.</p></div>
    <div id="confBars"></div>
-   <h4>Adaptive gate trust (demo)</h4>
+   <h4 id="gateTitle">Adaptive gate trust (demo)</h4>
    <div id="gateBars"></div>
    <button class="btn" id="sampleBtn">▶ Run with a sample leaf</button>
   </div>
@@ -263,7 +263,7 @@
 <div id="classModal" class="pdf-modal hidden" role="dialog" aria-modal="true"><div class="pdf-backdrop" id="classBackdrop"></div><div class="class-box" id="classBox"></div></div>
 <div id="toast" role="status"></div>
 <button id="toTop" aria-label="Back to top">↑</button>
-<script src="js/paper.js?v=30"></script>
-<script src="js/app.js?v=30"></script>
+<script src="js/paper.js?v=31"></script>
+<script src="js/app.js?v=31"></script>
 </body>
 </html>
