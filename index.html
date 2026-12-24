@@ -5,11 +5,12 @@
 <title>Rice Leaf Disease Detection — Hybrid Tri-Backbone Thesis</title>
 <meta name="description" content="Rice Leaf Disease Detection Using Hybrid Deep Learning Model (CNN + Transformer) — BSc thesis by Syed Amin Hussain & Al Arafat Hussain Sabbir, Metropolitan University, Sylhet. 97.66% validation, 96.10% external.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=Inter:wght@400;500;600&family=Hind+Siliguri:wght@400;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=2">
+<link rel="stylesheet" href="css/style.css?v=3">
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('riceTheme')||'dark'}catch(e){}</script>
 </head>
 <body>
 <div class="bg-dots"></div><div class="leaf leaf1">🌾</div><div class="leaf leaf2">🍃</div>
+<div id="scrollProgress"></div>
 <header id="topbar">
  <a class="logo" href="#home"><span class="logo-badge">🌾</span><span>RiceLeaf <b>AI</b><small>Hybrid Tri-Backbone Thesis</small></span></a>
  <nav id="mainNav">
@@ -18,6 +19,7 @@
  </nav>
  <div class="head-actions">
   <a class="gh-btn" href="https://github.com/syed-amin/rice-leaf-disease-hybrid-tribackbone" target="_blank" rel="noopener">⌥ GitHub</a>
+  <button id="shareBtn" aria-label="Share">↗</button>
   <button id="themeBtn" aria-label="Toggle theme">☀️</button>
   <button id="menuBtn" aria-label="Menu">☰</button>
  </div>
@@ -87,6 +89,7 @@
  <div class="paper-actions"><button class="btn primary pdf-open" type="button">📄 View PDF</button><a class="btn" href="#paper">📖 Book Reader</a></div>
  <div class="book reveal">
   <div class="book-bar">
+   <button id="tocToggle" type="button">📑 Contents</button>
    <button id="prevPage">← Prev</button>
    <span id="pageInfo">Page 1 / 54</span>
    <button id="nextPage">Next →</button>
@@ -96,7 +99,7 @@
    <button class="btn small primary pdf-open" type="button">📄 View PDF</button>
   </div>
   <div class="book-body">
-   <aside class="toc">
+   <aside class="toc" id="tocAside">
     <h3>📑 List of Contents</h3>
     <div id="tocList"></div>
     <p class="toc-note" id="searchInfo"></p>
@@ -218,6 +221,16 @@
  <div class="card reveal future"><h3>🔮 Future work (from the thesis)</h3>
   <p>Main direction: <b>cross-attention transformer fusion</b> instead of the softmax gate, so backbones can exchange information, not just be weighted. Also: lighter model for phones, more field photos, and testing in real farm conditions.</p></div>
 </section>
+<section id="faq" class="section">
+ <h2>❓ Frequently Asked Questions</h2>
+ <div class="faq-list reveal">
+  <details><summary>What accuracy did the hybrid model achieve?</summary><p>97.66% on validation (375 of 384 correct) and 96.10% on a frozen external test of 4,738 unseen photos after MD5 duplicate removal — both numbers from the thesis.</p></details>
+  <details><summary>How was the training data amplified?</summary><p>Albumentations augmentation grew every class from 210–280 training photos to exactly 650, for 5,200 balanced training images. Validation and test photos were never augmented.</p></details>
+  <details><summary>Does the Testing demo run the real model?</summary><p>No — it is a clearly labelled demo UI with a simulated prediction. The trained 62.32M-parameter model and inference code are in the GitHub repository.</p></details>
+  <details><summary>Which 8 classes can it identify?</summary><p>Bacterial Leaf Blight, Brown Spot, Healthy, Leaf Blast, Leaf Scald, Narrow Brown Leaf Spot, Rice Hispa and Sheath Blight. Tap any class card above for its details.</p></details>
+  <details><summary>Where did the dataset come from?</summary><p>The public Mendeley rice leaf dataset (CC BY 4.0), photographed in Sirajganj and Pabna, Bangladesh — 2,560 photos in the main set.</p></details>
+ </div>
+</section>
 </main>
 <footer>
  <p>🌾 Rice Leaf Disease Detection — Hybrid Tri-Backbone · Syed Amin Hussain &amp; Al Arafat Hussain Sabbir · Metropolitan University, Sylhet · October 2026</p>
@@ -229,16 +242,18 @@
   <div class="pdf-head">
    <div class="pdf-title">📄 Rice Leaf Disease Detection — Thesis Paper<small>Syed Amin Hussain &amp; Al Arafat Hussain Sabbir · Metropolitan University · Oct 2026</small></div>
    <div class="pdf-tools">
-    <button id="pdfZoomOut" title="Zoom out">−</button><span id="pdfZoomLabel">100%</span><button id="pdfZoomIn" title="Zoom in">+</button>
+    <button id="pdfZoomOut" title="Zoom out">−</button><span id="pdfZoomLabel">100%</span><span id="pdfPageCount"></span><button id="pdfZoomIn" title="Zoom in">+</button>
     <a id="pdfDownload" class="pdf-dl" href="#" download="Rice_Leaf_Disease_Detection_Thesis.pdf">⬇ Download</a>
     <button id="pdfClose" title="Close">✕</button>
    </div>
   </div>
-  <div class="pdf-body"><div id="pdfLoading">⏳ Loading thesis PDF…</div><iframe id="pdfFrame" title="Thesis PDF"></iframe></div>
+  <div class="pdf-body" id="pdfBody"><div id="pdfLoading">⏳ Loading thesis PDF…</div><div id="pdfPages"></div><iframe id="pdfFrame" title="Thesis PDF" style="display:none"></iframe></div>
  </div>
 </div>
+<div id="classModal" class="pdf-modal hidden" role="dialog" aria-modal="true"><div class="pdf-backdrop" id="classBackdrop"></div><div class="class-box" id="classBox"></div></div>
+<div id="toast" role="status"></div>
 <button id="toTop" aria-label="Back to top">↑</button>
-<script src="js/paper.js?v=2"></script>
-<script src="js/app.js?v=2"></script>
+<script src="js/paper.js?v=3"></script>
+<script src="js/app.js?v=3"></script>
 </body>
 </html>

@@ -8,7 +8,7 @@ const CLASSES=[
  {n:'Narrow Brown Leaf Spot',ico:'➖',d:'Short, thin, dark lines or tiny dots along the leaf veins.',f1:'External F1 0.86',total:300,train:210,ext:324},
  {n:'Rice Hispa',ico:'🐛',d:'Insect damage: the beetle scrapes the leaf surface, leaving white parallel stripes.',f1:'External F1 1.00',total:300,train:210,ext:560},
  {n:'Sheath Blight',ico:'🌊',d:'Large irregular grey-green/brown patches starting on the sheath near the water line, climbing up.',f1:'External F1 0.99',total:300,train:210,ext:733}];
-$('#classGrid').innerHTML=CLASSES.map(c=>`<div class="class-card reveal"><div class="ico">${c.ico}</div><h3>${c.n}</h3><p>${c.d}</p><div class="f1">${c.f1}</div></div>`).join('');
+$('#classGrid').innerHTML=CLASSES.map(c=>`<div class="class-card reveal" data-class="${CLASSES.indexOf(c)}" tabindex="0" role="button" aria-label="${c.n} details"><div class="ico">${c.ico}</div><h3>${c.n}</h3><p>${c.d}</p><div class="f1">${c.f1}</div></div>`).join('');
 
 /* theme + menu + top */
 const themeBtn=$('#themeBtn');
@@ -16,7 +16,7 @@ const setThemeIcon=()=>themeBtn.textContent=document.documentElement.dataset.the
 themeBtn.onclick=()=>{const t=document.documentElement.dataset.theme==='dark'?'light':'dark';document.documentElement.dataset.theme=t;try{localStorage.setItem('riceTheme',t)}catch(e){}setThemeIcon()};
 $('#menuBtn').onclick=()=>$('#mainNav').classList.toggle('open');
 $$('#mainNav a').forEach(a=>a.onclick=()=>$('#mainNav').classList.remove('open'));
-addEventListener('scroll',()=>{$('#toTop').classList.toggle('show',scrollY>600);
+addEventListener('scroll',()=>{const d=document.documentElement;$('#scrollProgress').style.width=(scrollY/Math.max(1,d.scrollHeight-innerHeight)*100)+'%';$('#topbar').classList.toggle('scrolled',scrollY>40);$('#toTop').classList.toggle('show',scrollY>600);
  let cur='home';['home','paper','testing','model','results','dataset','about'].forEach(id=>{const el=document.getElementById(id);if(el&&el.getBoundingClientRect().top<180)cur=id});
  $$('#mainNav a').forEach(a=>a.classList.toggle('active',a.getAttribute('href')==='#'+cur));},{passive:true});
 $('#toTop').onclick=()=>scrollTo({top:0,behavior:'smooth'});
@@ -111,28 +111,61 @@ pv.addEventListener('touchend',e=>{if(touchX===null)return;const dx=e.changedTou
  if(Math.abs(dx)>70)showPage(page+(dx<0?1:-1),dx<0?1:-1);touchX=null},{passive:true});
 showPage(1,0);
 
-/* ---- PDF viewer modal (like CV viewer) ---- */
-let pdfUrl=null,pdfZoom=100,pdfLoading=false;
+/* ---- PDF viewer: PDF.js canvas fit-to-width (mobile-safe), iframe fallback ---- */
+let pdfUrl=null,pdfZoom=100,pdfLoading=false,pdfDoc=null,pdfRendered=new Set(),pdfIO=null;
+const PDFJS='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';
+const PDFJS_WORKER='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+function loadScript(src){return new Promise((res,rej)=>{const sc=document.createElement('script');sc.src=src;sc.onload=res;sc.onerror=rej;document.body.appendChild(sc)})}
+function pdfBytes(){const bin=atob(window.PAPER_PDF_B64),bytes=new Uint8Array(bin.length);
+ for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);return bytes}
+async function renderPdfPage(num){if(!pdfDoc||pdfRendered.has(num))return;pdfRendered.add(num);
+ const holder=document.querySelector(`.pdf-page[data-p="${num}"]`);if(!holder)return;
+ try{const pg=await pdfDoc.getPage(num),vp1=pg.getViewport({scale:1});
+  const fitW=Math.min($('#pdfBody').clientWidth-24,980),scale=(fitW/vp1.width)*(pdfZoom/100);
+  const vp=pg.getViewport({scale}),cv=document.createElement('canvas');
+  const dpr=Math.min(devicePixelRatio||1,2);
+  cv.width=vp.width*dpr;cv.height=vp.height*dpr;cv.style.width=vp.width+'px';cv.style.height=vp.height+'px';
+  holder.style.minHeight='';holder.innerHTML='';holder.appendChild(cv);
+  await pg.render({canvasContext:cv.getContext('2d'),viewport:vp,transform:dpr!==1?[dpr,0,0,dpr,0,0]:null}).promise;
+ }catch(e){pdfRendered.delete(num)}}
+function setupPdfPages(){const wrap=$('#pdfPages');wrap.innerHTML='';pdfRendered.clear();
+ for(let i=1;i<=pdfDoc.numPages;i++){const d=document.createElement('div');d.className='pdf-page';d.dataset.p=i;
+  d.innerHTML=`<span class="pdf-pg-load">Page ${i} / ${pdfDoc.numPages}</span>`;wrap.appendChild(d)}
+ if(pdfIO)pdfIO.disconnect();
+ pdfIO=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)renderPdfPage(+e.target.dataset.p)}),
+  {root:$('#pdfBody'),rootMargin:'900px 0px'});
+ $$('.pdf-page').forEach(d=>pdfIO.observe(d));
+ $('#pdfPageCount').textContent=pdfDoc.numPages+' pages';}
+async function initPdf(){if(pdfLoading||pdfDoc)return;pdfLoading=true;$('#pdfLoading').style.display='grid';
+ try{
+  if(!window.PAPER_PDF_B64)await loadScript('js/paper-pdf.js?v=3');
+  const bytes=pdfBytes();
+  pdfUrl=URL.createObjectURL(new Blob([bytes],{type:'application/pdf'}));
+  $('#pdfDownload').href=pdfUrl;
+  if(!window.pdfjsLib)await loadScript(PDFJS);
+  pdfjsLib.GlobalWorkerOptions.workerSrc=PDFJS_WORKER;
+  pdfDoc=await pdfjsLib.getDocument({data:bytes.slice()}).promise;
+  $('#pdfLoading').style.display='none';$('#pdfFrame').style.display='none';$('#pdfPages').style.display='block';
+  setupPdfPages();
+ }catch(err){ /* fallback: native iframe viewer */
+  try{if(!pdfUrl){if(!window.PAPER_PDF_B64)await loadScript('js/paper-pdf.js?v=3');
+    pdfUrl=URL.createObjectURL(new Blob([pdfBytes()],{type:'application/pdf'}));$('#pdfDownload').href=pdfUrl}
+   $('#pdfPages').style.display='none';const f=$('#pdfFrame');f.style.display='block';
+   f.src=pdfUrl+'#toolbar=1&navpanes=0&zoom='+pdfZoom;$('#pdfLoading').style.display='none';
+  }catch(e2){$('#pdfLoading').textContent='PDF could not be loaded. Please use the book reader below.'}
+ }finally{pdfLoading=false}}
 function setPdfZoom(z){pdfZoom=Math.max(50,Math.min(300,z));$('#pdfZoomLabel').textContent=pdfZoom+'%';
- if(pdfUrl)$('#pdfFrame').src=pdfUrl+'#toolbar=1&navpanes=0&zoom='+pdfZoom}
-function openPdf(){const m=$('#pdfModal');m.classList.remove('hidden');document.body.style.overflow='hidden';
- if(pdfUrl){setPdfZoom(pdfZoom);return}
- if(pdfLoading)return;pdfLoading=true;$('#pdfLoading').style.display='grid';
- const done=()=>{try{const b64=window.PAPER_PDF_B64,bin=atob(b64),bytes=new Uint8Array(bin.length);
-   for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
-   pdfUrl=URL.createObjectURL(new Blob([bytes],{type:'application/pdf'}));
-   $('#pdfDownload').href=pdfUrl;$('#pdfLoading').style.display='none';setPdfZoom(pdfZoom);
-  }catch(err){$('#pdfLoading').textContent='PDF could not be loaded. Please use the book reader below.'}};
- if(window.PAPER_PDF_B64){setTimeout(done,30)}
- else{const sc=document.createElement('script');sc.src='js/paper-pdf.js?v=2';
-  sc.onload=()=>setTimeout(done,30);sc.onerror=()=>{$('#pdfLoading').textContent='PDF could not be loaded. Please use the book reader below.'};
-  document.body.appendChild(sc)}}
+ if(pdfDoc){setupPdfPages()} /* re-render fit-to-width at new zoom, lazy */
+ else if(pdfUrl)$('#pdfFrame').src=pdfUrl+'#toolbar=1&navpanes=0&zoom='+pdfZoom}
+function openPdf(){$('#pdfModal').classList.remove('hidden');document.body.style.overflow='hidden';initPdf()}
 function closePdf(){$('#pdfModal').classList.add('hidden');document.body.style.overflow=''}
 $$('.pdf-open').forEach(b=>b.onclick=openPdf);
 $('#pdfClose').onclick=closePdf;$('#pdfBackdrop').onclick=closePdf;
 $('#pdfZoomIn').onclick=()=>setPdfZoom(pdfZoom+25);
 $('#pdfZoomOut').onclick=()=>setPdfZoom(pdfZoom-25);
-addEventListener('keydown',e=>{if(e.key==='Escape')closePdf()});
+addEventListener('keydown',e=>{if(e.key==='Escape'){closePdf();closeClass()}});
+let pdfResizeT;addEventListener('resize',()=>{if(pdfDoc&&!$('#pdfModal').classList.contains('hidden')){
+ clearTimeout(pdfResizeT);pdfResizeT=setTimeout(setupPdfPages,350)}});
 
 /* ---- Testing demo (simulated, clearly labelled) ---- */
 const drop=$('#dropZone'),fileInput=$('#fileInput');
@@ -180,3 +213,25 @@ function analyse(img,seedStr){
   bars($('#gateBars'),gate.map(([n,v])=>[n,v]),true);
   requestAnimationFrame(()=>$$('#confBars .bar i,#gateBars .bar i').forEach(i=>i.style.width=i.dataset.w+'%'));
  },1100);}
+
+/* ---- v3 extras: share, class modal, TOC drawer, table wrap ---- */
+function toast(msg){const t=$('#toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2600)}
+$('#shareBtn').onclick=async()=>{const data={title:document.title,text:'Rice Leaf Disease Detection — Hybrid Tri-Backbone thesis (97.66% validation)',url:location.href};
+ try{if(navigator.share)await navigator.share(data);else{await navigator.clipboard.writeText(location.href);toast('🔗 Link copied!')}}catch(e){}};
+function closeClass(){$('#classModal').classList.add('hidden');document.body.style.overflow=''}
+function openClass(i){const c=CLASSES[i];if(!c)return;
+ $('#classBox').innerHTML=`<button class="class-close" onclick="document.querySelector('#classModal').classList.add('hidden');document.body.style.overflow=''">✕</button>
+ <div class="ico big-ico">${c.ico}</div><h3>${c.n}</h3><p>${c.d}</p>
+ <div class="class-stats"><div><b>${c.total}</b><small>Main dataset photos</small></div>
+ <div><b>${c.train} → 650</b><small>Train → amplified</small></div>
+ <div><b>${c.ext.toLocaleString()}</b><small>External photos</small></div>
+ <div><b>${c.f1.replace('External ','')}</b><small>External test (thesis)</small></div></div>
+ <a class="btn primary small" href="#testing" onclick="document.querySelector('#classModal').classList.add('hidden');document.body.style.overflow=''">🧪 Try Testing Demo</a>`;
+ $('#classModal').classList.remove('hidden');document.body.style.overflow='hidden'}
+$$('.class-card').forEach(card=>{card.onclick=()=>openClass(+card.dataset.class);
+ card.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openClass(+card.dataset.class)}}});
+$('#classBackdrop').onclick=closeClass;
+$('#tocToggle').onclick=()=>$('#tocAside').classList.toggle('open');
+$$('#tocList button').forEach(b=>b.addEventListener('click',()=>{if(innerWidth<=860)$('#tocAside').classList.remove('open')}));
+$$('table').forEach(t=>{if(t.parentElement.classList.contains('tbl-wrap'))return;
+ const w=document.createElement('div');w.className='tbl-wrap';t.parentNode.insertBefore(w,t);w.appendChild(t)});
