@@ -556,3 +556,4 @@ h1,h2,h3,p,td,th{overflow-wrap:break-word}
 @media(max-width:700px){.page-view{height:72dvh!important;max-height:72dvh!important;overflow:auto!important}.page-view.is-cover{height:72dvh!important;max-height:72dvh!important;overflow:auto!important}}
 
 @media(max-width:700px){.cover-uni{font-size:.8rem!important}.cover-title{font-size:.85rem!important}.cover-authors b{font-size:.62rem!important;white-space:nowrap}.cover-sup b{font-size:.68rem!important}}
+@media(max-width:700px){#topbar{margin:8px 10px;border-radius:20px;border:1px solid rgba(74,222,128,.35);background:linear-gradient(120deg,rgba(20,83,45,.92),rgba(10,40,24,.92));backdrop-filter:blur(14px);box-shadow:0 14px 34px rgba(0,0,0,.35);padding:8px 10px}.logo-badge{border-radius:12px;padding:6px}.logo small{display:none}.head-actions button{width:40px;height:40px;border-radius:14px!important;background:rgba(255,255,255,.08)!important;border-color:rgba(74,222,128,.4)!important}}
