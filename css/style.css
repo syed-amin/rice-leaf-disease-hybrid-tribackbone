@@ -583,3 +583,5 @@ h1,h2,h3,p,td,th{overflow-wrap:break-word}
 .amp-bars i{transform-origin:bottom;animation:ampRise 1.2s cubic-bezier(.22,1,.36,1) both}
 .amp-bars i:nth-child(2){animation-delay:.08s}.amp-bars i:nth-child(3){animation-delay:.16s}.amp-bars i:nth-child(4){animation-delay:.24s}.amp-bars i:nth-child(5){animation-delay:.32s}.amp-bars i:nth-child(6){animation-delay:.4s}.amp-bars i:nth-child(7){animation-delay:.48s}.amp-bars i:nth-child(8){animation-delay:.56s}
 @keyframes ampRise{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+.hero-mu{width:150px;height:auto;background:transparent;filter:invert(1) hue-rotate(180deg) brightness(1.1);margin-bottom:12px}
+html[data-theme=light] .hero-mu{filter:none}
