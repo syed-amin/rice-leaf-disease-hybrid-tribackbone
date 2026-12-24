@@ -594,3 +594,14 @@ html[data-theme=light] .hero-mu{filter:none}
 html[data-theme=light] #topbar{background:rgba(255,255,255,.88)!important;border-bottom:1px solid #bbf7d0;box-shadow:0 10px 30px rgba(22,163,74,.12)}
 html[data-theme=light] #mainNav a{color:#14532d}html[data-theme=light] #mainNav a.active,html[data-theme=light] #mainNav a:hover{color:#16a34a}
 html[data-theme=light] body{background:linear-gradient(180deg,#f0fdf4,#ecfdf5)}
+
+.team-placeholder{display:none}
+@media(min-width:901px){
+ .team-photo{grid-template-columns:280px 340px;gap:48px;justify-content:center;align-items:center}
+ .team-blank{grid-area:1/1;width:280px!important;aspect-ratio:auto;min-height:210px;animation:none}
+ .team-placeholder{display:block;grid-area:1/2;width:340px;aspect-ratio:649/720;border:2px dashed rgba(34,197,94,.55);border-radius:22px;background:rgba(34,197,94,.05)}
+ .team-frame{grid-area:1/2;width:340px!important;animation:none;transition:transform .8s cubic-bezier(.22,1,.36,1),opacity .8s ease}
+ .team-frame.team-from-small{transform:translateX(-368px) scale(.32);opacity:0;transform-origin:center}
+ .team-frame.team-from-small.team-shown{transform:translateX(0) scale(1);opacity:1}
+}
+@media(prefers-reduced-motion:reduce){.team-frame{transition:none}}
