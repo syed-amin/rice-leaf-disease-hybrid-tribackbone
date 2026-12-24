@@ -395,16 +395,6 @@ $$('#tocList button').forEach(b=>b.addEventListener('click',()=>{if(innerWidth<=
 $$('table').forEach(t=>{if(t.parentElement.classList.contains('tbl-wrap'))return;
  const w=document.createElement('div');w.className='tbl-wrap';t.parentNode.insertBefore(w,t);w.appendChild(t)});
 
-(()=>{const btn=document.getElementById('teamView'),blank=document.getElementById('teamBlank'),frame=document.getElementById('teamFrame');if(!btn||!blank||!frame)return;let open=false,busy=false;
-const pc=()=>matchMedia('(min-width:901px)').matches;
-function show(){if(busy||open)return;open=true;btn.textContent='Hide';
- if(!pc()){blank.hidden=true;frame.hidden=false;return}
- busy=true;frame.hidden=false;frame.classList.remove('team-shown');frame.classList.add('team-from-small');
- requestAnimationFrame(()=>requestAnimationFrame(()=>{frame.classList.add('team-shown');setTimeout(()=>busy=false,820)}))}
-function hide(){if(busy||!open)return;open=false;btn.textContent='View';
- if(!pc()){frame.hidden=true;blank.hidden=false;return}
- busy=true;frame.classList.remove('team-shown');
- setTimeout(()=>{frame.hidden=true;frame.classList.remove('team-from-small');busy=false},820)}
-btn.onclick=()=>open?hide():show();frame.onclick=hide;})();
+const _tv=document.getElementById('teamView');if(_tv)_tv.onclick=()=>{document.getElementById('teamBlank').hidden=true;document.getElementById('teamFrame').hidden=false};const _tf=document.getElementById('teamFrame');if(_tf)_tf.onclick=()=>{_tf.hidden=true;document.getElementById('teamBlank').hidden=false};
 
 const _cs=document.getElementById('classSeeMore');if(_cs)_cs.onclick=()=>{document.getElementById('classGrid').classList.toggle('show-all');_cs.textContent=document.getElementById('classGrid').classList.contains('show-all')?'See less':'See more'};
