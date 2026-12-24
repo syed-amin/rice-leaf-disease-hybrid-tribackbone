@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rice Leaf Disease Detection — Hybrid Tri-Backbone Thesis</title>
+<meta name="description" content="Rice Leaf Disease Detection Using Hybrid Deep Learning Model (CNN + Transformer) — BSc thesis by Syed Amin Hussain & Al Arafat Hussain Sabbir, Metropolitan University, Sylhet. 97.66% validation, 96.10% external.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=Inter:wght@400;500;600&family=Hind+Siliguri:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css?v=1">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('riceTheme')||'dark'}catch(e){}</script>
+</head>
+<body>
+<div class="bg-dots"></div><div class="leaf leaf1">🌾</div><div class="leaf leaf2">🍃</div>
+<header id="topbar">
+ <a class="logo" href="#home"><span class="logo-badge">🌾</span><span>RiceLeaf <b>AI</b><small>Hybrid Tri-Backbone Thesis</small></span></a>
+ <nav id="mainNav">
+  <a href="#home" class="active">Home</a><a href="#paper">📖 Paper</a><a href="#testing">🧪 Testing</a>
+  <a href="#model">Model &amp; Method</a><a href="#results">Results</a><a href="#dataset">Dataset</a><a href="#about">About</a>
+ </nav>
+ <div class="head-actions">
+  <a class="gh-btn" href="https://github.com/syed-amin/rice-leaf-disease-hybrid-tribackbone" target="_blank" rel="noopener">⌥ GitHub</a>
+  <button id="themeBtn" aria-label="Toggle theme">☀️</button>
+  <button id="menuBtn" aria-label="Menu">☰</button>
+ </div>
+</header>
+
+<main>
+<!-- HOME -->
+<section id="home" class="hero">
+ <div class="hero-text reveal">
+  <span class="eyebrow">🎓 BSc Thesis · Metropolitan University, Sylhet · October 2026</span>
+  <h1>Rice Leaf Disease Detection Using <span class="grad">Hybrid Deep Learning</span> Model <span class="grad2">(CNN + Transformer)</span></h1>
+  <p class="lead">Eight rice leaf conditions identified from a single photo by a <b>Hybrid Tri-Backbone</b> model — EfficientNet-B0 + ConvNeXt-Tiny + DaViT-Tiny — joined by an <b>adaptive softmax attention gate</b> that decides, for every image, how much to trust each backbone.</p>
+  <div class="hero-btns">
+   <a class="btn primary" href="#paper">📖 Read the Thesis</a>
+   <a class="btn" href="#testing">🧪 Try Testing Demo</a>
+   <a class="btn ghost" href="https://github.com/syed-amin/rice-leaf-disease-hybrid-tribackbone" target="_blank" rel="noopener">View Code on GitHub ↗</a>
+  </div>
+  <div class="authors">
+   <div class="author"><span class="avatar">SA</span><div><b>Syed Amin Hussain</b><small>ID: 222-115-062 · Section 57:B</small></div></div>
+   <div class="author"><span class="avatar alt">AS</span><div><b>Al Arafat Hussain Sabbir</b><small>ID: 222-115-063 · Section 57:B</small></div></div>
+   <div class="author"><span class="avatar sup">SR</span><div><b>Samia Rahman Rima</b><small>Supervisor · Senior Lecturer, Dept. of CSE</small></div></div>
+  </div>
+ </div>
+ <div class="hero-card reveal">
+  <div class="scan-box"><div class="scan-leaf">🌿</div><div class="scan-line"></div>
+   <span class="tag t1">Leaf Blast · 97.66%</span><span class="tag t2">Grad-CAM ✓</span><span class="tag t3">8 classes</span>
+  </div>
+  <div class="stat-grid">
+   <div class="stat"><b data-count="97.66" data-suffix="%">0</b><small>Validation accuracy<br>(375 / 384 correct)</small></div>
+   <div class="stat"><b data-count="96.10" data-suffix="%">0</b><small>External accuracy<br>(4,738 unseen photos)</small></div>
+   <div class="stat"><b data-count="8">0</b><small>Leaf classes</small></div>
+   <div class="stat"><b data-count="2560">0</b><small>Main dataset photos</small></div>
+  </div>
+ </div>
+</section>
+
+<section class="strip reveal">
+ <div>🏆 <b>Best of 5 models</b><span>Hybrid beat every single backbone</span></div>
+ <div>🌍 <b>Honest external test</b><span>Frozen model, MD5 leak-free, no retraining</span></div>
+ <div>🔍 <b>Explainable</b><span>Grad-CAM + t-SNE checked</span></div>
+ <div>📊 <b>Statistically proven</b><span>McNemar exact test, p &lt; 0.0001</span></div>
+</section>
+
+<section class="section reveal">
+ <h2>🌱 The 8 Leaf Classes</h2>
+ <p class="sub">One healthy class and seven disease / pest-damage classes — descriptions from the thesis (Section 3.3.1).</p>
+ <div class="class-grid" id="classGrid"></div>
+</section>
+
+<section class="section reveal">
+ <h2>💡 What We Did — Overall</h2>
+ <div class="steps">
+  <div class="step"><span>1</span><h3>Collected data</h3><p>2,560 rice leaf photos in 8 classes from the public Mendeley dataset, photographed in Sirajganj &amp; Pabna fields, Bangladesh.</p></div>
+  <div class="step"><span>2</span><h3>Amplified the training data</h3><p>Classes were unequal (210–280 train photos), so Albumentations augmentation grew <b>every class to exactly 650 training images</b> — 5,200 total. Validation &amp; test were never touched.</p></div>
+  <div class="step"><span>3</span><h3>Trained 4 single models</h3><p>EfficientNet-B0, Swin-Tiny, ConvNeXt-Tiny and DaViT-Tiny, each fine-tuned from ImageNet weights.</p></div>
+  <div class="step"><span>4</span><h3>Built the hybrid</h3><p>Three backbones in parallel + adaptive softmax gate (w₀+w₁+w₂=1) + auxiliary heads, so no backbone stays “lazy”.</p></div>
+  <div class="step"><span>5</span><h3>Tested honestly</h3><p>Frozen model on <b>4,738 brand-new photos</b> after MD5 removed 2,704 exact duplicates — still 96.10%.</p></div>
+  <div class="step"><span>6</span><h3>Explained &amp; stress-tested</h3><p>Grad-CAM, t-SNE, gate-weight analysis, blur / low-light / noise robustness, size &amp; speed, McNemar test.</p></div>
+ </div>
+</section>
+
+<!-- PAPER -->
+<section id="paper" class="section">
+ <h2>📖 Thesis Paper — Book Reader</h2>
+ <p class="sub">Full thesis text, page by page (54 pages). Search inside, change font size, jump to any page. Figures/tables are in the original PDF &amp; GitHub repo.</p>
+ <div class="book reveal">
+  <div class="book-bar">
+   <button id="prevPage">← Prev</button>
+   <span id="pageInfo">Page 1 / 54</span>
+   <button id="nextPage">Next →</button>
+   <input id="pageJump" type="number" min="1" max="54" placeholder="Go to page">
+   <input id="paperSearch" type="search" placeholder="🔎 Search in paper…">
+   <button id="fontMinus" title="Smaller text">A−</button><button id="fontPlus" title="Bigger text">A+</button>
+   <a class="btn small" href="https://github.com/syed-amin/rice-leaf-disease-hybrid-tribackbone" target="_blank" rel="noopener">GitHub Repo ↗</a>
+  </div>
+  <div class="book-body">
+   <aside class="toc">
+    <h3>Contents</h3>
+    <button data-page="1">Title Page</button><button data-page="4">Abstract</button>
+    <button data-page="11">Ch 1 · Introduction</button><button data-page="14">Ch 2 · Literature Review</button>
+    <button data-page="17">Ch 3 · Methodology</button><button data-page="28">Ch 4 · Results</button>
+    <button data-page="45">Ch 5 · Discussion</button><button data-page="48">Ch 6 · Conclusion &amp; Future Work</button>
+    <button data-page="50">Appendices</button><button data-page="53">References</button>
+    <p class="toc-note" id="searchInfo"></p>
+   </aside>
+   <article id="pageView" class="page-view"></article>
+  </div>
+  <div class="progress"><div id="readProgress"></div></div>
+ </div>
+</section>
+
+<!-- TESTING -->
+<section id="testing" class="section">
+ <h2>🧪 Testing — Try a Leaf Photo</h2>
+ <p class="sub"><b>Demo UI:</b> this web demo previews your photo and shows how the model’s answer would look. It does <b>not</b> run the trained 62.32M-parameter model in the browser — real inference code &amp; weights route is in the GitHub repo. Demo prediction is simulated from image colours.</p>
+ <div class="test-grid reveal">
+  <div class="drop" id="dropZone">
+   <input type="file" id="fileInput" accept="image/*" hidden>
+   <div id="dropHint"><div class="drop-icon">🍃</div><h3>Drop a rice leaf photo here</h3><p>or click to choose from your device</p><span class="btn primary">Choose Photo</span></div>
+   <img id="previewImg" alt="Uploaded leaf preview">
+   <div class="scan-line" id="testScan"></div>
+  </div>
+  <div class="predict">
+   <div class="predict-head"><h3>Model Answer <span class="demo-badge">DEMO</span></h3><span id="predStatus">Waiting for a photo…</span></div>
+   <div id="predResult" class="pred-result"><div class="pred-leaf">🌾</div><p>Upload a leaf photo to see the predicted class, confidence and the gate’s trust in each backbone.</p></div>
+   <div id="confBars"></div>
+   <h4>Adaptive gate trust (demo)</h4>
+   <div id="gateBars"></div>
+   <button class="btn" id="sampleBtn">▶ Run with a sample leaf</button>
+  </div>
+ </div>
+</section>
+
+<!-- MODEL -->
+<section id="model" class="section">
+ <h2>🧠 Model &amp; Method</h2>
+ <p class="sub">How the data was amplified, and how the Hybrid Tri-Backbone thinks.</p>
+
+ <h3 class="mini">🔁 How we amplified (augmented) the data</h3>
+ <div class="amp reveal">
+  <div class="amp-box before"><b>Before</b><div class="amp-bars" id="ampBefore"></div><small>Train photos per class: 210–280 (unequal → bias risk)</small></div>
+  <div class="amp-arrow">Albumentations<br>➜➜➜</div>
+  <div class="amp-box after"><b>After</b><div class="amp-bars" id="ampAfter"></div><small><b>650 per class · 5,200 training images</b> — perfectly balanced</small></div>
+ </div>
+ <div class="chip-row reveal">
+  <span>Random 90° rotation</span><span>Horizontal flip</span><span>Transpose</span><span>Brightness / contrast</span>
+  <span>Hue &amp; saturation shift</span><span>Elastic distortion</span><span>Grid distortion</span><span>Optical distortion</span>
+  <span>Random resized crop</span><span>+ on-the-fly: flips, ≤15° rotation, light colour jitter</span>
+ </div>
+ <p class="note reveal">⚖️ <b>Honest rule:</b> only the training part was amplified. Validation (384) and test (385) photos were left completely unchanged, so results are not inflated by copies of the same picture. Split was stratified 70 / 15 / 15 with seed 42; images resized to 224×224 and ImageNet-normalised.</p>
+
+ <h3 class="mini">🏗️ Hybrid Tri-Backbone architecture</h3>
+ <div class="arch reveal">
+  <div class="arch-input">🍃<b>Leaf image</b><small>224 × 224</small></div>
+  <div class="arch-cols">
+   <div class="backbone b1"><b>EfficientNet-B0</b><small>CNN · fine local texture<br>4.02M params</small><span>GAP → Project 512 · aux head</span></div>
+   <div class="backbone b2"><b>ConvNeXt-Tiny</b><small>Modern CNN<br>27.83M params</small><span>GAP → Project 512 · aux head</span></div>
+   <div class="backbone b3"><b>DaViT-Tiny</b><small>Dual-attention Transformer<br>27.60M params</small><span>GAP → Project 512 · aux head</span></div>
+  </div>
+  <div class="arch-gate"><b>Adaptive Softmax Gate</b><small>concat 1,536 → Linear 256 → GELU → Linear 3 → softmax<br>w₀ + w₁ + w₂ = 1 · different for every image</small>
+   <div class="formula">fused = w₀·f₀ + w₁·f₁ + w₂·f₂ &nbsp;→&nbsp; concat raw 1,536 = <b>2,048</b></div></div>
+  <div class="arch-head"><b>Classifier Head</b><small>BatchNorm → Linear 512 → GELU → Dropout 0.3 → Linear 8</small><span class="out">🎯 8-class output</span></div>
+ </div>
+ <div class="grid3 reveal">
+  <div class="card"><h3>Why 3 backbones?</h3><p>CNNs catch tiny spots &amp; lesion texture; transformers see the whole leaf’s structure. Earlier hybrids mostly fused <b>two</b> streams with a fixed rule — our gate weighs <b>three</b>, per image.</p></div>
+  <div class="card"><h3>Auxiliary heads</h3><p>Each backbone has its own small head during training, forcing it to learn useful features alone.<br><code>Loss = 0.85·main + 0.05·(aux₁+aux₂+aux₃)</code></p></div>
+  <div class="card"><h3>Stable training</h3><p>ImageNet-pretrained start · backbones frozen first 2 epochs · AdamW lr 1.5e-4 · 3 warm-up + cosine decay · label smoothing 0.08 · EMA 0.999 · AMP · flip TTA · early stopping (best epoch 12 of 21).</p></div>
+ </div>
+</section>
+
+<!-- RESULTS -->
+<section id="results" class="section">
+ <h2>🏆 Results</h2>
+ <p class="sub">Every number below is taken directly from the thesis tables — nothing invented.</p>
+ <div class="grid2">
+  <div class="card reveal"><h3>Validation accuracy — all 5 models</h3><div id="accBars"></div>
+   <small>Best during training (EMA + flip TTA), 384 validation images. Hybrid also stayed 97.66% when saved weights were re-tested; best single re-test was DaViT-Tiny 95.83%.</small></div>
+  <div class="card reveal"><h3>External validation (unseen data)</h3>
+   <div class="big-compare"><div><b>97.66%</b><small>Validation<br>375 / 384</small></div><span>➜ only −1.56 pts ➜</span><div class="ext"><b>96.10%</b><small>External<br>4,553 / 4,738</small></div></div>
+   <p>Frozen model, no retraining, MD5 removed 2,704 exact duplicates first. It learned disease patterns — not memorised photos. Weakest external class: Narrow Brown Leaf Spot (F1 0.86); Rice Hispa F1 1.00, Sheath Blight &amp; Healthy 0.99.</p></div>
+ </div>
+ <div class="grid3">
+  <div class="card reveal"><h3>🌧️ Robustness (no retraining)</h3><div id="robustBars"></div><small>Blur hurts most — it destroys fine lesion borders. Even worst case beats Swin-Tiny’s clean score.</small></div>
+  <div class="card reveal"><h3>⚖️ Gate trust by class (avg)</h3><div id="gateTable"></div><small>DaViT-Tiny trusted most in 6 of 8 classes; EfficientNet-B0 leads Narrow Brown Leaf Spot (0.46) — small local lesions need fine texture.</small></div>
+  <div class="card reveal"><h3>⚡ Size &amp; speed</h3><div id="speedTable"></div><small>Hybrid: 62.32M params (~238 MB), 92.32 ms/image ≈ 10 photos/sec on the thesis GPU. Fine for server/cloud; a phone version must be made lighter.</small></div>
+ </div>
+ <div class="grid3">
+  <div class="card reveal"><h3>📊 McNemar exact test</h3><p class="big-num">32 vs 2</p><p>Images where only one answer was right — hybrid vs its own EfficientNet-B0 head. p ≈ 6.9×10⁻⁸ (<b>p &lt; 0.0001</b>): the gain is not chance.</p></div>
+  <div class="card reveal"><h3>🔍 Grad-CAM &amp; t-SNE</h3><p>Heatmaps light up on spots, burned tips and damaged tissue — not soil or background. t-SNE shows 8 well-separated class clusters in the fused feature space.</p></div>
+  <div class="card reveal"><h3>🎯 Per-class strength (hybrid)</h3><p>All 8 classes F1 ≥ 0.95 on validation. Brown Spot, Healthy &amp; Rice Hispa precision 1.00; Narrow Brown Leaf Spot &amp; Sheath Blight recall 1.00. Remaining errors sit between look-alike diseases (Leaf Scald / Leaf Blast).</p></div>
+ </div>
+</section>
+
+<!-- DATASET -->
+<section id="dataset" class="section">
+ <h2>🗂️ Dataset</h2>
+ <div class="grid2">
+  <div class="card reveal"><h3>Main dataset — 2,560 photos</h3>
+   <p><b>Rice Leaf Bacterial and Fungal Disease Dataset</b> (Mendeley Data, Nov 2023, CC BY 4.0), photographed in rice fields of <b>Sirajganj &amp; Pabna</b>, Bangladesh (Jul–Oct 2023), indoor + outdoor light.</p>
+   <div id="datasetTable"></div>
+   <a class="btn small" href="https://data.mendeley.com/datasets/hx6f852hw4/2" target="_blank" rel="noopener">Open Mendeley Dataset ↗</a></div>
+  <div class="card reveal"><h3>External dataset — 4,738 clean photos</h3>
+   <p>A second collection never used for training, validation or model selection: 7,442 photos → MD5 hash check deleted <b>2,704 exact duplicates</b> → <b>4,738</b> truly unseen photos (324–845 per class).</p>
+   <div id="externalTable"></div>
+   <p class="note">MD5 catches exact copies only; a resized/re-saved near-copy gets a different hash — stated honestly as a limitation in the thesis.</p></div>
+ </div>
+</section>
+
+<!-- ABOUT -->
+<section id="about" class="section">
+ <h2>👨‍🎓 About the Authors</h2>
+ <div class="grid3">
+  <div class="card person reveal"><span class="avatar big">SA</span><h3>Syed Amin Hussain</h3><p>ID: 222-115-062 · Section 57:B<br>BSc in CSE, Metropolitan University, Sylhet</p>
+   <a class="btn small" href="https://syed-amin.github.io/" target="_blank" rel="noopener">Portfolio ↗</a>
+   <a class="btn small ghost" href="https://github.com/syed-amin/rice-leaf-disease-hybrid-tribackbone" target="_blank" rel="noopener">Thesis GitHub ↗</a></div>
+  <div class="card person reveal"><span class="avatar big alt">AS</span><h3>Al Arafat Hussain Sabbir</h3><p>ID: 222-115-063 · Section 57:B<br>BSc in CSE, Metropolitan University, Sylhet</p></div>
+  <div class="card person reveal"><span class="avatar big sup">SR</span><h3>Samia Rahman Rima</h3><p>Supervisor<br>Senior Lecturer, Dept. of CSE<br>Metropolitan University, Sylhet</p>
+   <small>Reviewers: Muhammad Muzammil · Arfatul Islam Asif</small></div>
+ </div>
+ <div class="card reveal future"><h3>🔮 Future work (from the thesis)</h3>
+  <p>Main direction: <b>cross-attention transformer fusion</b> instead of the softmax gate, so backbones can exchange information, not just be weighted. Also: lighter model for phones, more field photos, and testing in real farm conditions.</p></div>
+</section>
+</main>
+<footer>
+ <p>🌾 Rice Leaf Disease Detection — Hybrid Tri-Backbone · Syed Amin Hussain &amp; Al Arafat Hussain Sabbir · Metropolitan University, Sylhet · October 2026</p>
+ <a href="https://github.com/syed-amin/rice-leaf-disease-hybrid-tribackbone" target="_blank" rel="noopener">github.com/syed-amin/rice-leaf-disease-hybrid-tribackbone</a>
+</footer>
+<button id="toTop" aria-label="Back to top">↑</button>
+<script src="js/paper.js?v=1"></script>
+<script src="js/app.js?v=1"></script>
+</body>
+</html>
