@@ -553,3 +553,4 @@ h1,h2,h3,p,td,th{overflow-wrap:break-word}
 .team-blank{aspect-ratio:649/720;display:grid;place-content:center;justify-items:center}.team-frame{cursor:pointer;animation:teamIn .7s cubic-bezier(.22,1,.36,1) both,teamFloat 5s ease-in-out .7s infinite}@keyframes teamIn{from{opacity:0;transform:scale(.92) rotateX(12deg)}to{opacity:1;transform:scale(1)}}
 
 .team-photo{place-items:start center}.team-blank,.team-frame{grid-area:1/1}
+@media(max-width:700px){.page-view{height:72dvh!important;max-height:72dvh!important;overflow:auto!important}.page-view.is-cover{height:72dvh!important;max-height:72dvh!important;overflow:auto!important}}
