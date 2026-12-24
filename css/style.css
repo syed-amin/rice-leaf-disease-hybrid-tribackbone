@@ -554,3 +554,5 @@ h1,h2,h3,p,td,th{overflow-wrap:break-word}
 
 .team-photo{place-items:start center}.team-blank,.team-frame{grid-area:1/1}
 @media(max-width:700px){.page-view{height:72dvh!important;max-height:72dvh!important;overflow:auto!important}.page-view.is-cover{height:72dvh!important;max-height:72dvh!important;overflow:auto!important}}
+
+@media(max-width:700px){.cover-uni{font-size:.8rem!important}.cover-title{font-size:.85rem!important}.cover-authors b{font-size:.62rem!important;white-space:nowrap}.cover-sup b{font-size:.68rem!important}}

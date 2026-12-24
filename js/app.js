@@ -75,8 +75,8 @@ const coverHTML=`<div class="cover">
   <p class="cover-sub">Submitted in partial fulfillment of the requirements for the degree of<br><b>Bachelor of Science in Computer Science and Engineering</b></p>
   <h2 class="cover-title">Rice Leaf Disease Detection Using Hybrid Deep Learning Model <span>(CNN + Transformer)</span></h2>
   <div class="cover-authors">
-   <div><small>Submitted By</small><b>Syed Amin Hussain</b><span>ID: 222-115-062 · Section 57:B</span></div>
-   <div><small>Submitted By</small><b>Al Arafat Hussain Sabbir</b><span>ID: 222-115-063 · Section 57:B</span></div>
+   <div><small>Submitted By</small><b>Syed Amin Hussain</b><span>ID: 222-115-062<br>Section 57:B</span></div>
+   <div><small>Submitted By</small><b>Al Arafat Hussain Sabbir</b><span>ID: 222-115-063<br>Section 57:B</span></div>
   </div>
   <div class="cover-sup"><small>Under the Supervision of</small><b>Samia Rahman Rima</b><span>Senior Lecturer, Dept. of CSE</span></div>
   <div class="cover-date">October 2026</div>
