@@ -612,3 +612,4 @@ html[data-theme=light] body{background:linear-gradient(180deg,#f0fdf4,#ecfdf5)}
 .team-blank{width:min(420px,88vw)!important;aspect-ratio:649/720!important;display:grid!important;place-content:center!important;justify-items:center!important}
 .team-frame{width:min(420px,88vw)!important}
 .team-blank[hidden],.team-frame[hidden]{display:none!important}
+.team-photo{width:100%!important}.team-blank,.team-frame{margin-left:auto!important;margin-right:auto!important;justify-self:center!important}
